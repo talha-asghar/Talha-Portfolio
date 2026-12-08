@@ -24,7 +24,7 @@
     "live_url": "https://homevista-mfn6.vercel.app/",
     "code_url": "",
     "sort_order": 0,
-    "video_url": "/assets/videos/homevista.mp4",
+    "video_url": "",
     "year": "2026",
     "role": "Full-Stack & 3D",
     "summary": "Interactive 3D floor-plan and house-modelling platform. Draw a map boundary to calculate the area in sq. ft. Discover nearby schools, hospitals and airports, and track active housing schemes."
@@ -176,10 +176,8 @@
       "Google AI Studio"
     ],
     "images": [],
-    "video_url": "/assets/videos/unitbers-3d-home-studio.mp4",
-    "videos": [
-      "/assets/videos/unitbers-3d-home-studio-2.mp4"
-    ],
+    "video_url": "/assets/videos/unitbers-3d-home-studio-2.mp4",
+    "videos": [],
     "category": "3D Home Design",
     "live_url": "",
     "code_url": "",
@@ -346,7 +344,6 @@
     "code_url": "https://github.com/talha-asghar/Talha-Portfolio",
     "sort_order": 15,
     "videos": [
-      "/assets/videos/portfolio-2.mp4",
       "/assets/videos/portfolio-3.mp4"
     ],
     "year": "2026",
