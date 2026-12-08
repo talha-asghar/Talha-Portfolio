@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Play } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { RingEngine, type RingItem, type RingMedia } from '../ring/RingEngine';
+import PreviewMedia from '../PreviewMedia';
 import type { Project } from '../../types';
 
 const MAX_MEDIA = 4;
@@ -38,7 +39,7 @@ function Line({ children, delay = 0, className = '' }: { children: ReactNode; de
 function summaryLines(p: Project): string[] {
   const text = p.summary || p.description;
   // split after . ! ? followed by a space, so numbers like "2.5" stay intact
-  const sentences = text.split(/(?<=[.!?])s+(?=[A-Z0-9])/).map((s) => s.trim()).filter(Boolean);
+  const sentences = text.split(/(?<=[.!?])\s+(?=[A-Z0-9])/).map((s) => s.trim()).filter(Boolean);
   return sentences.slice(0, 3);
 }
 
@@ -140,15 +141,18 @@ function Thumbs({ media, active, onPick }: { media: RingMedia[]; active: number;
           onClick={(e) => pick(i, e.currentTarget)}
           className={`relative h-[54px] w-[72px] overflow-hidden rounded-lg bg-paper ring-offset-2 ring-offset-page transition-shadow ${i === active ? 'ring-2 ring-ink' : 'ring-1 ring-rail hover:ring-orchid-400'}`}
         >
-          {m.type === 'image' ? (
-            <img src={m.src} alt="" className="h-full w-full object-cover" loading="lazy" />
-          ) : (
-            <>
-              <video src={`${m.src}#t=1`} muted playsInline preload="metadata" className="h-full w-full object-cover" />
-              <span className="absolute inset-0 flex items-center justify-center bg-ink/20">
-                <Play className="h-3.5 w-3.5 fill-page text-page" />
-              </span>
-            </>
+          <PreviewMedia
+            title={`${m.type} ${i + 1}`}
+            image={m.type === 'image' ? m.src : null}
+            video={m.type === 'video' ? m.src : null}
+            still
+            compact
+            className="h-full w-full"
+          />
+          {m.type === 'video' && (
+            <span className="absolute inset-0 flex items-center justify-center bg-ink/20">
+              <Play className="h-3.5 w-3.5 fill-page text-page" />
+            </span>
           )}
         </motion.button>
       ))}
@@ -178,15 +182,13 @@ function FallbackSlider({ projects }: { projects: Project[] }) {
             transition={{ duration: 0.7, delay: Math.min(i, 4) * 0.06, ease: revealEase }}
             className="w-[78vw] max-w-[420px] shrink-0 snap-center first:ml-[max(1.5rem,calc((100vw-72rem)/2))]">
             <Link to={`/projects/${p.id}`} className="glass-card group block overflow-hidden rounded-3xl p-2 transition-shadow hover:shadow-glass-hover">
-              <div className="aspect-[4/3] overflow-hidden rounded-[1.25rem] bg-paper">
-                {p.video_url ? (
-                  <video src={`${p.video_url}#t=1`} muted playsInline preload="metadata" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                ) : p.images[0] ? (
-                  <img src={p.images[0]} alt={p.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                ) : (
-                  <div className="flex h-full items-center justify-center font-display text-2xl font-bold text-ink/60">{p.title}</div>
-                )}
-              </div>
+              <PreviewMedia
+                title={p.title}
+                image={p.video_url ? null : p.images[0]}
+                video={p.video_url}
+                className="aspect-[4/3] rounded-[1.25rem]"
+                imgClassName="transition-transform duration-700 group-hover:scale-105"
+              />
               <div className="p-4">
                 <p className="label">No {pad(i + 1)} · {p.category}</p>
                 <h3 className="mt-1 font-display text-xl font-bold text-ink">{p.title}</h3>

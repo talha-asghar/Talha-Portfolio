@@ -2,7 +2,7 @@
   {
     "id": "f04d7c92-af5b-454c-b696-3018c10984f6",
     "title": "HomeVista",
-    "description": "This project is a high-performance, full-stack real estate platform inspired by the core functionalities of Zillow, but heavily enhanced with tailored, localized discovery features. While it offers standard Zillow capabilities—such as property listings, advanced filtering, and interactive mapping—it addresses a critical gap in traditional real estate applications: proactive opportunity tracking.\n\nThrough an innovative \"Smart Area & Society Intel\" engine, the platform allows users to select specific geographical regions or housing sectors to receive dynamic, real-time alerts on upcoming housing schemes, infrastructure updates, and deep price-drop analytics. Instead of just browsing what is currently on the market, users get a predictive look at where the market is moving next.",
+    "description": "Full-stack 3D real estate and property modeling platform deployed on Vercel, featuring bilingual support, interactive property mapping, 3D floor-plan and home previews, and Nodemailer notifications so buyers can explore layouts clearly before making decisions.",
     "tech_stack": [
       "Next.js",
       "MERN",
@@ -26,14 +26,12 @@
     "sort_order": 0,
     "video_url": "",
     "year": "2026",
-    "role": "Full-Stack & 3D",
-    "summary": "Interactive 3D floor-plan and house-modelling platform. Draw a map boundary to calculate the area in sq. ft. Discover nearby schools, hospitals and airports, and track active housing schemes."
+    "role": "Full-Stack & 3D"
   },
   {
     "id": "lifevault-ai",
     "title": "LifeVault AI",
-    "description": "LifeVault AI is a personal AI workspace built around Gemini 2.5 Flash and its 2M-token context window. Instead of chunking documents into a vector database, it keeps your whole vault in context, so answers draw on everything at once. It includes a Legal Risk Analyzer that flags risky clauses in contracts, a Health Timeline Tracker that turns medical records into a readable history, and a Git Repository Onboarding Assistant that explains an unfamiliar codebase.",
-    "summary": "Personal AI vault built on Gemini 2.5 Flash with a 2M-token context window. Legal Risk Analyzer, Health Timeline Tracker and Git Repository Onboarding Assistant. No vector database overhead.",
+    "description": "Personal intelligence workspace built around Google Gemini 2.5 Flash's 2M-token context window to examine dense legal contracts, medical histories, and full Git repositories in one place without heavy vector database setup.",
     "tech_stack": [
       "Next.js",
       "Gemini 2.5 Flash",
@@ -52,7 +50,7 @@
   {
     "id": "148b8ab3-f312-4432-bbec-3d3dcae4ec76",
     "title": "OneInbox",
-    "description": "OneInbox is an advanced, unified omnichannel communication platform that centralizes messages from various channels like WhatsApp Business, Instagram, Facebook Messenger, and Email into a single dashboard, allowing support teams to manage and reply to all customer conversations without switching apps. The application features an AI-powered \"Smart Priorities\" engine that automatically analyzes message intent to classify conversations into Urgent, Priority, or Needs Response queues based on critical customer actions such as refund requests or bulk orders. Additionally, it integrates an in-depth Customer History CRM that displays rich contextual data right alongside the chat—including contact details, order frequency, and financial metrics like Lifetime Value (LTV)—while offering a robust Ticket Status Tracking system, granular notification preferences, secure Google SSO authentication, and seamless Light/Dark theme switching to dramatically slash business response times.",
+    "description": "Omnichannel SaaS communication hub that brings messages from multiple customer channels into a single real-time workspace, helping teams respond faster and track conversations without switching tabs.",
     "tech_stack": [
       "React",
       "Node.js",
@@ -75,14 +73,12 @@
     "code_url": "",
     "sort_order": 2,
     "year": "2025",
-    "role": "Full-Stack Developer",
-    "summary": "Unified business communication hub that brings WhatsApp, Instagram, Messenger and email into one inbox. Real-time syncing keeps every conversation current. Role-based workflows and AI priorities cut response times."
+    "role": "Full-Stack Developer"
   },
   {
     "id": "dream-cafe",
     "title": "Dream Cafe",
-    "description": "Dream Cafe is a scroll-choreographed fast-food web experience. As you scroll, burgers and meals assemble with realistic layered animations and sound cues, turning the menu into a story. Behind it sits a full admin dashboard for managing the menu, prices and promotions.",
-    "summary": "Scroll-choreographed fast-food storefront with realistic assembly animations and sound cues. Interactive 3D moments bring the menu to life. Full admin dashboard for menu and promotions.",
+    "description": "Full-stack fast-food web storefront crafted with scroll-triggered food assembly animations, tactile audio effects, and an admin dashboard to manage menu items, pricing, and promotional offers effortlessly.",
     "tech_stack": [
       "React",
       "Motion",
@@ -101,7 +97,7 @@
   {
     "id": "proj-1",
     "title": "F3 Healthcare Suite",
-    "description": "A mission-critical, enterprise-grade healthcare platform (Caremonex) deployed across 7 countries. It includes Electronic Patient Care Reporting (EPCR), live GPS ambulance tracking, an eTriage flow that captures symptoms and vitals and prioritises patients by urgency, Octans clinic onboarding, and real-time careplan alerts. Caller modules, MDT (Multi-Disciplinary Team) collaboration and advanced Patient Reports complete the suite. It follows FHIR standards for interoperability across healthcare systems and supports thousands of concurrent users.",
+    "description": "Multi-region healthcare and operations platform supporting real-time dispatch tracking, clinical workflows, and instant care alerts across international markets with high reliability.",
     "tech_stack": [
       "React",
       "FHIR",
@@ -122,13 +118,12 @@
     "sort_order": 4,
     "video_url": "/assets/videos/caremonex-etriage.mp4",
     "year": "2025",
-    "role": "Full-Stack Developer",
-    "summary": "Mission-critical EPCR with live GPS ambulance tracking. eTriage, Octans clinic onboarding and real-time careplan alerts. Built on FHIR and running across 7 countries."
+    "role": "Full-Stack Developer"
   },
   {
     "id": "proj-2",
     "title": "Fashion Valley",
-    "description": "An AI-powered fashion e-commerce platform featuring personalized product recommendations using the Apriori Algorithm for association rule mining. Built a visual image-upload search engine that lets users find similar products by uploading a photo. Integrated real-time inventory management, dynamic pricing, and a Firebase-backed user behavior analytics dashboard.",
+    "description": "AI-driven e-commerce experience combining visual similarity image search with Apriori market-basket recommendations so shoppers can discover matching styles and frequently paired items naturally.",
     "tech_stack": [
       "React",
       "Python",
@@ -145,13 +140,12 @@
     "code_url": "https://github.com/talha-54-ism",
     "sort_order": 5,
     "year": "2024",
-    "role": "Full-Stack & ML",
-    "summary": "Visual similarity search: upload a photo to find matching products. Apriori market-basket analysis powers product recommendations. Real-time inventory and a behaviour analytics dashboard."
+    "role": "Full-Stack & ML"
   },
   {
     "id": "synapsex",
     "title": "SynapseX",
-    "description": "A short promotional video showcasing the SynapseX project. Detailed project description coming soon.",
+    "description": "AI-powered workflow and automation platform designed to connect intelligent models, data steps, and responsive web interfaces into smooth end-to-end product experiences.",
     "tech_stack": [],
     "images": [],
     "video_url": "/assets/videos/synapsex-commercial.mp4",
@@ -168,7 +162,7 @@
   {
     "id": "unitbers-3d-home-studio",
     "title": "Unitbers 3D Home Studio",
-    "description": "Unitbers 3D Home Studio is an interactive 3D home design experience. Users explore and customise home layouts and interiors in a real-time 3D view, making it easier to visualise a space before it is built or furnished.",
+    "description": "Interactive 3D architectural and interior visualization studio built to showcase spatial layouts, lighting mood, and room concepts in an engaging visual format.",
     "tech_stack": [
       "React",
       "TypeScript",
@@ -188,7 +182,7 @@
   {
     "id": "novu-london",
     "title": "Novu London",
-    "description": "Novu London is a high-fashion brand website built to feel like a fashion magazine. Full-bleed visuals, bold typography and cinematic transitions present the collections and lookbook with a premium, runway-inspired experience.",
+    "description": "Contemporary digital brand showcase combining refined editorial typography, structured layouts, and smooth motion to give the brand a sharp, modern presence on the web.",
     "tech_stack": [
       "React",
       "TypeScript",
@@ -208,7 +202,7 @@
   {
     "id": "maison-edit",
     "title": "Maison Edit",
-    "description": "Maison Edit is an elegant, editorial-style website for a premium lifestyle brand. Its refined typography, generous white space and curated collection layouts let the products speak for themselves and create a luxury shopping feel.",
+    "description": "Fashion and lifestyle web experience focused on clean visual pacing, curated lookbook presentation, and responsive interactions that keep the focus on aesthetics and product detail.",
     "tech_stack": [
       "React",
       "TypeScript",
@@ -228,7 +222,7 @@
   {
     "id": "savarra",
     "title": "SAVARRA",
-    "description": "SAVARRA is an investment website for a luxury safari lodge. It presents the lodge, its location and the investment opportunity through immersive visuals and structured sections that walk prospective investors from the vision to the numbers and the next step.",
+    "description": "Modern brand storefront and visual showcase engineered around bold presentation, smooth navigation, and an intuitive browsing flow across desktop and mobile screens.",
     "tech_stack": [
       "React",
       "TypeScript",
@@ -248,7 +242,7 @@
   {
     "id": "blendy",
     "title": "Blendy",
-    "description": "Blendy is a vibrant landing page for a real-fruit smoothie brand. Bold colours, playful motion and appetising product sections present the menu, ingredients and brand story, with clear calls to action that guide visitors to order.",
+    "description": "Interactive web application blending responsive frontend engineering, fluid motion states, and clear user flows for a fast and engaging everyday experience.",
     "tech_stack": [
       "React",
       "TypeScript",
@@ -268,7 +262,7 @@
   {
     "id": "emberleaf",
     "title": "Emberleaf",
-    "description": "Emberleaf, \"Taste Autumn\", is a seasonal brand website with a warm autumn look. Rich earthy colours, smooth scroll animations and an editorial layout showcase the product range and the story behind it.",
+    "description": "Atmospheric digital showcase highlighting rich visual framing, smooth scroll-driven motion, and responsive polish tailored to tell a cohesive brand story.",
     "tech_stack": [
       "React",
       "TypeScript",
@@ -288,7 +282,7 @@
   {
     "id": "tidewell",
     "title": "Tidewell",
-    "description": "Tidewell is a calm, modern brand website with a clean, ocean-inspired design. Smooth animations and a clear content structure guide visitors through the offering and towards getting in touch.",
+    "description": "Clean, modern web platform structured around clear information hierarchy, subtle motion cues, and dependable performance across screen sizes.",
     "tech_stack": [
       "React",
       "TypeScript",
@@ -308,7 +302,7 @@
   {
     "id": "ai-studio-concept",
     "title": "AI Studio Concept",
-    "description": "A web app concept built with Google AI Studio, focused on a polished interface and smooth interactions.",
+    "description": "Interactive AI creation concept exploring generative workflows, prompt-driven controls, and modern interface patterns for faster creative experimentation.",
     "tech_stack": [
       "React",
       "TypeScript",
@@ -328,7 +322,7 @@
   {
     "id": "portfolio",
     "title": "Developer Portfolio",
-    "description": "This portfolio: a fast, animated personal site built with React, TypeScript and Vite. It presents services, skills and featured projects with video previews, category filters and detailed project modals, all styled with Tailwind CSS glassmorphism and smooth Framer Motion animations, plus a custom cursor follower. A built-in admin dashboard lets the owner add, edit and delete projects, upload images and attach videos; changes are committed straight to the GitHub repository, so the live site updates without a manual deploy.",
+    "description": "Personal React, Next.js, and TypeScript portfolio featuring glassmorphism UI, light/dark theme switching, interactive motion and 3D elements, and project management workflows.",
     "tech_stack": [
       "React",
       "TypeScript",

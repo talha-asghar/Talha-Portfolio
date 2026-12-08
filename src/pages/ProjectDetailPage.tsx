@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, ExternalLink, Github,
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { usePortfolio } from '../context/PortfolioContext';
+import { videoPreview } from '../lib/media';
 import type { Project } from '../types';
 
 function ImageGallery({ images, title }: { images: string[]; title: string }) {
@@ -143,7 +144,7 @@ export default function ProjectDetailPage() {
                 <video
                   key={project.video_url}
                   src={project.video_url}
-                  poster={project.images[0]}
+                  poster={project.images[0] || videoPreview(project.video_url)?.poster}
                   controls
                   autoPlay
                   muted
@@ -212,7 +213,7 @@ export default function ProjectDetailPage() {
               <div className="grid md:grid-cols-2 gap-6">
                 {extraVideos.map((src) => (
                   <div key={src} className="glass rounded-3xl p-2">
-                    <video src={src} controls playsInline preload="metadata" className="w-full aspect-video rounded-2xl bg-black object-contain" />
+                    <video src={src} poster={videoPreview(src)?.poster} controls playsInline preload="none" className="w-full aspect-video rounded-2xl bg-black object-contain" />
                   </div>
                 ))}
               </div>

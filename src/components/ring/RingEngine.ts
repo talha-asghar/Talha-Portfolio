@@ -1,4 +1,5 @@
 import { PRINT_VERT, PRINT_FRAG, DOT_VERT, DOT_FRAG } from './shaders';
+import { videoPreview } from '../../lib/media';
 import {
   perspective, lookAt, multiply, project, cubicBezier, clamp, lerp, wrap, Tween, springStep,
   type Mat4, type Vec3,
@@ -24,9 +25,17 @@ type Tex = { tex: WebGLTexture; aspect: number; source: TexImageSource | null; l
 type Ambient = { v: HTMLVideoElement; tex: Tex; canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; ready: boolean; at: number; allocated: boolean };
 
 /** Longest side of an ambient video frame: small, since those prints are seen small and at an angle. */
-const AMBIENT_SIZE = 560;
+const AMBIENT_SIZE = 720;
 /** Ambient textures re-uploaded per frame, in turn, so many videos do not stall the GPU. */
-const AMBIENT_UPLOADS_PER_FRAME = 2;
+const AMBIENT_UPLOADS_PER_FRAME = 4;
+
+/**
+ * The ring plays light preview clips (720px, a few hundred KB) and keeps the full video for the
+ * open case study. A video without a preview (say, one uploaded from the admin) falls back to itself.
+ */
+export function previewSrc(src: string) {
+  return videoPreview(src)?.clip ?? src;
+}
 
 interface Print {
   item: RingItem;
@@ -502,7 +511,12 @@ export class RingEngine {
       const img = await loadImage(media.src);
       if (img) canvas = downscale(img, img.naturalWidth, img.naturalHeight);
     } else {
-      canvas = await captureFrame(media.src);
+      // the ready-made WebP poster is quickest; grab a frame from the video only when there is none
+      const poster = videoPreview(media.src)?.poster;
+      const img = poster ? await loadImage(poster) : null;
+      canvas = img
+        ? downscale(img, img.naturalWidth, img.naturalHeight)
+        : (await captureFrame(previewSrc(media.src))) ?? (await captureFrame(media.src));
     }
     if (!canvas || this.destroyed || this.lost) return;
     const pr = this.prints[i];
@@ -583,7 +597,7 @@ export class RingEngine {
 
   /** How many prints around the front play their video: fewer on small screens. */
   private ambientLimit() {
-    return this.width < 768 ? 2 : 4;
+    return this.width < 768 ? 4 : 8;
   }
 
   /** Starts, pauses or releases ambient videos so the prints facing the viewer keep playing. */
@@ -602,11 +616,10 @@ export class RingEngine {
 
     this.ambients.forEach((am, i) => {
       if (!keep.has(i)) this.dropAmbient(i);
-      else if (!active || !play.has(i) || (i === this.liveFor && this.liveReady)) am.v.pause();
+      else if (!active || !play.has(i)) am.v.pause();
     });
     if (!active) return;
     play.forEach((i) => {
-      if (i === this.liveFor && this.liveReady) return; // the live element already plays this one
       const am = this.ambients.get(i) ?? (settled ? this.createAmbient(i) : null);
       if (am?.v.paused) void am.v.play().catch(() => {});
     });
@@ -631,8 +644,16 @@ export class RingEngine {
       am.tex.aspect = vw / vh;
       am.ready = true;
     }, { once: true });
-    v.addEventListener('error', () => this.dropAmbient(i), { once: true });
-    v.src = this.prints[i].item.media[0].src;
+    const full = this.prints[i].item.media[0].src;
+    const preview = previewSrc(full);
+    v.addEventListener('error', () => {
+      // no preview for this one (say, a video uploaded from the admin): play the original
+      if (v.getAttribute('src') === preview && preview !== full) {
+        v.src = full;
+        void v.play().catch(() => {});
+      } else this.dropAmbient(i);
+    });
+    v.src = preview;
     this.ambients.set(i, am);
     return am;
   }
@@ -641,6 +662,7 @@ export class RingEngine {
     const am = this.ambients.get(i);
     if (!am) return;
     this.ambients.delete(i);
+    if (this.texA === am.tex) this.texA = this.prints[i].base;
     am.v.pause();
     am.v.removeAttribute('src');
     am.v.load();
@@ -686,7 +708,8 @@ export class RingEngine {
     const pr = this.prints[i];
     const first = pr.item.media[0];
     this.openAspect = clamp(pr.base?.aspect ?? 1.6, 0.6, 2.1);
-    this.texA = pr.base;
+    const am = this.ambients.get(i);
+    this.texA = am?.ready && am.at >= 0 ? am.tex : pr.base;
     this.openTween.set(0, 1, t, this.reduced ? 0.5 : 2.4, easeOpen);
     this.stepTween = null;
     this.target = Math.round(this.p);
@@ -1115,24 +1138,12 @@ export class RingEngine {
       if (this.texA?.temp) this.gl.deleteTexture(this.texA.tex);
       this.texA = null;
       this.texB = null;
-      if (this.liveFor !== this.front) this.stopLive();
+      this.stopLive();
     }
     if (this.soaking && this.texB && this.soak.done(t)) this.finishSoak();
 
-    // front print plays its video live once the ring settles
-    if (this.mode === 'ring' && !this.pointer && Math.abs(this.v) < 0.05 && Math.abs(this.p - this.target) < 0.02) {
-      const pr = this.prints[this.front];
-      const m = pr.item.media[0];
-      if (m?.type === 'video' && this.liveFor !== this.front) {
-        const f = this.front;
-        this.liveFor = f;
-        void this.playLive(m.src).then((ok) => { if (!ok && this.liveFor === f) this.liveFor = -1; });
-      } else if (m?.type !== 'video' && this.liveFor >= 0) {
-        this.stopLive();
-      }
-    } else if (this.mode === 'ring' && this.liveFor >= 0 && this.liveFor !== this.front) {
-      this.stopLive();
-    }
+    // in the ring every print, the front one included, plays its light preview (see syncAmbients)
+    if (this.mode === 'ring' && this.liveFor >= 0) this.stopLive();
   }
 
   private frame() {
