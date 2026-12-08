@@ -25,8 +25,8 @@ export default function AdminLogin() {
 
   return (
     <div className="min-h-screen flex items-center justify-center px-6 relative overflow-hidden  border border-none">
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-blue-500/10 blur-[120px] animate-glow-pulse" />
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full  bg-violet-500/20 blur-[120px] animate-glow-pulse" style={{ animationDelay: '1.5s' }} />
+      <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-orchid-200/60 blur-[120px] animate-glow-pulse" />
+      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full  bg-[#d6cdf5]/70 blur-[120px] animate-glow-pulse" style={{ animationDelay: '1.5s' }} />
 
       <motion.div
         initial={{ opacity: 0, y: 30, scale: 0.95 }}
@@ -35,41 +35,41 @@ export default function AdminLogin() {
         className="relative glass-strong rounded-3xl p-8 w-full max-w-md border"
       >
         <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-violet-500 flex items-center justify-center text-white mx-auto mb-4 shadow-neon-blue">
+          <div className="w-16 h-16 rounded-2xl bg-ink flex items-center justify-center text-page mx-auto mb-4 shadow-glow">
             <ShieldCheck className="w-8 h-8" />
           </div>
-          <h1 className="font-display text-2xl font-bold text-white">Admin Access</h1>
-          <p className="text-sm text-slate-400 mt-1">Sign in to manage your portfolio content</p>
+          <h1 className="font-display text-2xl font-bold text-ink">Admin Access</h1>
+          <p className="text-sm text-muted mt-1">Sign in to manage your portfolio content</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5">Username</label>
+            <label className="block text-sm font-medium text-ink-soft mb-1.5">Username</label>
             <div className="relative">
-              <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+              <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
               <input required value={username} onChange={(e) => { setUsername(e.target.value); setError(''); }}
                 className={inputCls + ' pl-11'} placeholder="admin" />
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5">Password</label>
+            <label className="block text-sm font-medium text-ink-soft mb-1.5">Password</label>
             <div className="relative">
-              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
               <input required type="password" value={password} onChange={(e) => { setPassword(e.target.value); setError(''); }}
                 className={inputCls + ' pl-11'} placeholder="••••••••" />
             </div>
           </div>
           {error && (
             <motion.p initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
-              className="text-sm text-rose-400 bg-rose-500/10 rounded-lg px-3 py-2">{error}</motion.p>
+              className="text-sm text-rose-500 bg-rose-50 rounded-lg px-3 py-2">{error}</motion.p>
           )}
-          <button type="submit" className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-blue-500 to-violet-500 text-white font-medium hover:shadow-neon-blue transition-all">
+          <button type="submit" className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-ink text-page font-medium hover:shadow-glow transition-all">
             Sign In <ArrowRight className="w-4 h-4" />
           </button>
         </form>
 
     
-        <a href="/" className="block mt-4 text-center text-sm text-slate-400 hover:text-blue-400 transition-colors">
+        <a href="/" className="block mt-4 text-center text-sm text-muted hover:text-orchid-600 transition-colors">
           ← Back to portfolio
         </a>
       </motion.div>
@@ -77,4 +77,4 @@ export default function AdminLogin() {
   );
 }
 
-const inputCls = 'w-full pr-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all text-sm';
+const inputCls = 'field';

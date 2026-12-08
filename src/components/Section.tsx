@@ -3,45 +3,46 @@ import type { ReactNode } from 'react';
 
 interface SectionProps {
   id: string;
-  title: string;
+  index: string;
+  /** Wrap words in <em> to set them in italic serif. */
+  title: ReactNode;
   subtitle?: string;
   children: ReactNode;
-  alt?: boolean;
+  align?: 'left' | 'center';
 }
 
-export default function Section({ id, title, subtitle, children, alt }: SectionProps) {
+export function SectionLabel({ children, index }: { children: ReactNode; index?: string }) {
   return (
-    <section
-      id={id}
-      className={`relative py-24 px-6 scroll-mt-20 ${
-        alt ? 'bg-white' : ''
-      }`}
-    >
-      <div className="max-w-6xl mx-auto">
-        <motion.div
+    <span className="label inline-flex items-center gap-2 !text-ink">
+      <span className="flex h-4 w-4 items-center justify-center rounded-full border border-ink text-[10px] leading-none">+</span>
+      {children}
+      {index && <span className="text-muted">({index})</span>}
+    </span>
+  );
+}
+
+export default function Section({ id, index, title, subtitle, children, align = 'left' }: SectionProps) {
+  const centered = align === 'center';
+  return (
+    <section id={id} className="relative scroll-mt-24 px-4 py-20 sm:px-6 md:py-28">
+      <div className="mx-auto max-w-6xl">
+        <motion.header
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.6 }}
-          className="mb-14 text-center"
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className={`mb-12 md:mb-16 ${centered ? 'mx-auto max-w-3xl text-center' : 'grid gap-5 md:grid-cols-[1fr_auto] md:items-end'}`}
         >
-          <span className={`inline-block text-xs font-mono tracking-[0.3em] uppercase mb-3 ${
-            alt ? 'text-blue-600' : 'text-blue-400'
-          }`}>
-            {id}
-          </span>
-          <h2 className={`font-display text-4xl md:text-5xl font-bold ${
-            alt ? 'text-slate-900' : 'text-white'
-          }`}>
-            {title}
-          </h2>
+          <div>
+            <SectionLabel index={index}>{id}</SectionLabel>
+            <h2 className="mt-5 text-balance font-display text-[2.4rem] font-bold leading-[1.02] tracking-[-0.035em] text-ink sm:text-5xl md:text-6xl">
+              {title}
+            </h2>
+          </div>
           {subtitle && (
-            <p className={`mt-4 max-w-2xl mx-auto ${
-              alt ? 'text-slate-500' : 'text-slate-400'
-            }`}>{subtitle}</p>
+            <p className={`text-muted leading-relaxed ${centered ? 'mx-auto mt-5 max-w-xl' : 'max-w-sm md:text-right'}`}>{subtitle}</p>
           )}
-          <div className="mt-6 h-1 w-20 mx-auto rounded-full bg-gradient-to-r from-blue-500 to-violet-500" />
-        </motion.div>
+        </motion.header>
         {children}
       </div>
     </section>

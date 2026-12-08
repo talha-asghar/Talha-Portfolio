@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import PortfolioPage from './pages/PortfolioPage';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
+import ProjectDetailPage from './pages/ProjectDetailPage';
 import type { ReactNode } from 'react';
 import CursorFollower from './components/Cursorfollower';
 function ProtectedRoute({ children }: { children: ReactNode }) {
@@ -23,6 +24,7 @@ export default function App() {
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<PortfolioPage />} />
+              <Route path="/projects/:id" element={<ProjectDetailPage />} />
               <Route path="/admin" element={<AdminLogin />} />
               <Route path="/admin/dashboard" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
               <Route path="*" element={<Navigate to="/" replace />} />

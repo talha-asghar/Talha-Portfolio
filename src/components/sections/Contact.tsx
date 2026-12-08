@@ -33,8 +33,7 @@ const CONTACT_ITEMS = [
     value: PHONE,
     cta: 'Chat Now →',
     Icon: WhatsAppIcon,
-    iconBg: 'bg-[#25D366]',
-    hoverClass: 'hover:shadow-lg hover:shadow-emerald-500/15',
+    iconBg: 'bg-[#25D366] text-white',
     target: '_blank',
   },
   {
@@ -44,7 +43,6 @@ const CONTACT_ITEMS = [
     cta: 'Mail Me →',
     Icon: GmailIcon,
     iconBg: 'bg-white',
-    hoverClass: 'hover:shadow-lg hover:shadow-blue-500/15',
     target: undefined,
   },
 ];
@@ -65,8 +63,8 @@ export default function Contact() {
   };
 
   return (
-    <Section id="contact" title="Get In Touch" subtitle="Have a project in mind or just want to connect? My inbox is always open." alt>
-      <div className="grid md:grid-cols-2 gap-8">
+    <Section id="contact" index="05" align="center" title={<><span className="text-ink/35">Have a project in mind?</span><br />Let's build it <em>together</em>.</>} subtitle="Tell me what you are working on. I usually reply within a day.">
+      <div className="grid gap-6 md:grid-cols-[0.9fr_1.1fr]">
         <div className="space-y-4">
           {CONTACT_ITEMS.map((item, i) => (
             <motion.a
@@ -74,79 +72,79 @@ export default function Contact() {
               href={item.href}
               target={item.target}
               rel={item.target ? 'noopener noreferrer' : undefined}
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: i * 0.1 }}
-              className={`group flex items-center gap-4 bg-white rounded-2xl p-5 border border-slate-100 shadow-sm ${item.hoverClass} transition-all`}
+              className="glass-card group flex items-center gap-4 rounded-[1.5rem] p-4 transition-all duration-500 hover:-translate-y-1 hover:shadow-glass-hover sm:p-5"
             >
-              <div className={`w-12 h-12 rounded-xl ${item.iconBg} flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform shadow-sm`}>
+              <div className={`w-12 h-12 rounded-2xl ${item.iconBg} flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform shadow-sm`}>
                 <item.Icon className="w-6 h-6" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-xs text-slate-500 font-medium">{item.label}</p>
-                <p className="font-semibold text-slate-900 truncate">{item.value}</p>
+                <p className="label">{item.label}</p>
+                <p className="mt-0.5 font-medium text-ink truncate">{item.value}</p>
               </div>
-              <span className="text-sm font-semibold text-blue-600 group-hover:translate-x-1 transition-transform shrink-0">{item.cta}</span>
+              <span className="hidden shrink-0 text-sm font-semibold text-ink transition-transform group-hover:translate-x-1 sm:inline">{item.cta}</span>
             </motion.a>
           ))}
 
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="flex items-center gap-4 bg-white rounded-2xl p-5 border border-slate-100 shadow-sm"
+            className="glass-card flex items-center gap-4 rounded-[1.5rem] p-4 sm:p-5"
           >
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-violet-500 flex items-center justify-center shrink-0 shadow-md">
-              <MapPin className="w-5 h-5 text-white" />
+            <div className="icon-tile w-12 h-12 shrink-0">
+              <MapPin className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs text-slate-500 font-medium">Location</p>
-              <p className="font-semibold text-slate-900">Pakistan — Remote / On-site</p>
+              <p className="label">Location</p>
+              <p className="mt-0.5 font-medium text-ink">Pakistan, remote or on-site</p>
             </div>
           </motion.div>
         </div>
 
         <motion.form
           onSubmit={handleSubmit}
-          initial={{ opacity: 0, x: 30 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm space-y-4"
+          className="glass-card rounded-[1.5rem] p-5 sm:p-8 space-y-4"
         >
           {[
             { id: 'name',  label: 'Name',  type: 'text',  placeholder: 'Your name',        value: form.name,  onChange: (v: string) => setForm((f) => ({ ...f, name: v })) },
             { id: 'email', label: 'Email', type: 'email', placeholder: 'you@example.com',  value: form.email, onChange: (v: string) => setForm((f) => ({ ...f, email: v })) },
           ].map((field) => (
             <div key={field.id}>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">{field.label}</label>
+              <label className="label mb-2 block">{field.label}</label>
               <input
                 required
                 type={field.type}
                 value={field.value}
                 onChange={(e) => field.onChange(e.target.value)}
                 placeholder={field.placeholder}
-                className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all text-sm"
+                className="field"
               />
             </div>
           ))}
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Message</label>
+            <label className="label mb-2 block">Message</label>
             <textarea
               required
               rows={4}
               value={form.message}
               onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
               placeholder="Tell me about your project..."
-              className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all resize-none text-sm"
+              className="field resize-none"
             />
           </div>
           <button
             type="submit"
             disabled={sending}
-            className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-blue-500 to-violet-500 text-white font-medium hover:shadow-lg hover:shadow-blue-500/25 transition-all disabled:opacity-60"
+            className="btn-primary w-full !py-3.5"
           >
             {sending ? 'Sending...' : <><Send className="w-4 h-4" /> Send Message</>}
           </button>

@@ -9,7 +9,7 @@ import Modal from '../../components/Modal';
 import ConfirmDialog from '../../components/ConfirmDialog';
 
 const EMPTY: ServiceInput = { title: '', description: '', icon: 'Sparkles', sort_order: 0 };
-const inputCls = 'w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all text-sm';
+const inputCls = 'field';
 
 export default function ServicesManager() {
   const { services, addService, updateService, deleteService } = usePortfolio();
@@ -51,8 +51,8 @@ export default function ServicesManager() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <p className="text-sm text-slate-400">{services.length} services</p>
-        <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-violet-500 text-white text-sm font-medium hover:shadow-neon-blue transition-all">
+        <p className="text-sm text-muted">{services.length} services</p>
+        <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-ink text-page text-sm font-medium hover:shadow-glow transition-all">
           <Plus className="w-4 h-4" /> Add Service
         </button>
       </div>
@@ -62,18 +62,18 @@ export default function ServicesManager() {
           const Icon = resolveIcon(s.icon);
           return (
             <motion.div key={s.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
-              className="glass rounded-2xl p-5 hover:shadow-neon-blue transition-shadow">
+              className="glass rounded-2xl p-5 hover:shadow-glow transition-shadow">
               <div className="flex items-start justify-between mb-3">
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500/20 to-violet-500/20 flex items-center justify-center text-blue-400">
+                <div className="w-11 h-11 rounded-xl bg-orchid-50 flex items-center justify-center text-orchid-600">
                   <Icon className="w-5 h-5" />
                 </div>
                 <div className="flex gap-1">
-                  <button onClick={() => openEdit(s)} className="w-8 h-8 rounded-lg glass flex items-center justify-center text-slate-400 hover:text-blue-400 transition-colors"><Pencil className="w-3.5 h-3.5" /></button>
-                  <button onClick={() => setDeleteId(s.id)} className="w-8 h-8 rounded-lg glass flex items-center justify-center text-slate-400 hover:text-rose-400 transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
+                  <button onClick={() => openEdit(s)} className="w-8 h-8 rounded-lg glass flex items-center justify-center text-muted hover:text-orchid-600 transition-colors"><Pencil className="w-3.5 h-3.5" /></button>
+                  <button onClick={() => setDeleteId(s.id)} className="w-8 h-8 rounded-lg glass flex items-center justify-center text-muted hover:text-rose-500 transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
                 </div>
               </div>
-              <h3 className="font-semibold text-white">{s.title}</h3>
-              <p className="text-xs text-slate-400 mt-1.5 line-clamp-3">{s.description}</p>
+              <h3 className="font-semibold text-ink">{s.title}</h3>
+              <p className="text-xs text-muted mt-1.5 line-clamp-3">{s.description}</p>
             </motion.div>
           );
         })}
@@ -82,22 +82,22 @@ export default function ServicesManager() {
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Edit Service' : 'Add Service'}>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5">Title</label>
+            <label className="block text-sm font-medium text-ink-soft mb-1.5">Title</label>
             <input required value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} className={inputCls} />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5">Description</label>
+            <label className="block text-sm font-medium text-ink-soft mb-1.5">Description</label>
             <textarea required rows={3} value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} className={`${inputCls} resize-none`} />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5">Icon</label>
+            <label className="block text-sm font-medium text-ink-soft mb-1.5">Icon</label>
             <div className="grid grid-cols-6 gap-2">
               {ICON_NAMES.map((name) => {
                 const Icon = resolveIcon(name);
                 return (
                   <button key={name} type="button" onClick={() => setForm((f) => ({ ...f, icon: name }))}
                     className={`aspect-square rounded-xl flex items-center justify-center transition-all ${
-                      form.icon === name ? 'bg-gradient-to-br from-blue-500 to-violet-500 text-white scale-105' : 'glass text-slate-300 hover:scale-105'
+                      form.icon === name ? 'bg-ink text-page scale-105' : 'glass text-ink-soft hover:scale-105'
                     }`} title={name}>
                     <Icon className="w-5 h-5" />
                   </button>
@@ -106,10 +106,10 @@ export default function ServicesManager() {
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5">Sort Order</label>
+            <label className="block text-sm font-medium text-ink-soft mb-1.5">Sort Order</label>
             <input type="number" value={form.sort_order} onChange={(e) => setForm((f) => ({ ...f, sort_order: Number(e.target.value) }))} className={inputCls} />
           </div>
-          <button type="submit" disabled={saving} className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-blue-500 to-violet-500 text-white font-medium hover:shadow-neon-blue transition-all disabled:opacity-60">
+          <button type="submit" disabled={saving} className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-ink text-page font-medium hover:shadow-glow transition-all disabled:opacity-60">
             {saving ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving...</> : editing ? 'Save Changes' : 'Add Service'}
           </button>
         </form>

@@ -3,83 +3,114 @@
 @tailwind utilities;
 
 @layer base {
-  html { scroll-behavior: smooth; }
-  
+  html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; overflow-x: clip; }
+
   body {
-    @apply font-sans antialiased;
-    background-color: #0a0a1a;
-    position: relative;
-    z-index: 0;
+    @apply bg-page font-sans text-ink antialiased;
+    overflow-x: hidden;
   }
 
-  /* Fixed tech mesh wallpaper with blur effect */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -2; /* Isko mazeed peeche kar diya takay vignette iske upar aaye */
-    
-    background-image: url('/assets/images/technology-mesh.jpg');
-    background-attachment: fixed;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    
-    filter: blur(9px); 
-    transform: scale(1.02);
-    opacity: 0.8;
+  /* Editorial accent: any <em> inside copy becomes an italic serif word. */
+  em {
+    @apply font-serif font-normal italic tracking-normal;
   }
 
-  /* NEW: Edges ko smooth dark (vignette) karne ke liye */
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1; /* Yeh wallpaper ke upar aur content ke peeche rahega */
-    pointer-events: none; /* Takay click wagera block na hon */
-    
-    /* Beech se transparent aur kinaray (edges) se dark color */
-    background: radial-gradient(circle, rgba(10,10,26,0) 40%, rgba(10,10,26,0.85) 100%);
+  ::selection { background: #111; color: #f3f2ee; }
+}
+
+@layer components {
+  /* Small monospace interface label */
+  .label {
+    @apply font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-muted;
+    font-variant-numeric: tabular-nums;
   }
+
+  /* Black pill */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink px-6 py-3.5 text-sm font-semibold text-white shadow-glow transition-all duration-300 hover:-translate-y-0.5 hover:bg-black disabled:pointer-events-none disabled:opacity-60;
+  }
+
+  /* White pill */
+  .btn-glass {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white px-6 py-3.5 text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:border-ink;
+  }
+
+  /* Round white icon button */
+  .icon-btn {
+    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-white text-ink transition-all duration-300 hover:border-ink hover:bg-ink hover:text-white;
+  }
+
+  /* Round black icon button that sits beside a black pill */
+  .icon-btn-dark {
+    @apply inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink text-white shadow-glow transition-transform duration-300 hover:-rotate-12 hover:scale-105;
+  }
+
+  /* Text link with a black circle arrow */
+  .link-arrow {
+    @apply inline-flex items-center gap-3 text-sm font-semibold text-ink;
+  }
+  .link-arrow > .dot {
+    @apply flex h-7 w-7 items-center justify-center rounded-full bg-ink text-white transition-transform duration-300;
+  }
+  .link-arrow:hover > .dot { @apply translate-x-1; }
+
+  .field {
+    @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink placeholder-muted/70 transition-all focus:border-ink focus:outline-none focus:ring-4 focus:ring-ink/5;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1 text-xs font-medium text-ink-soft;
+  }
+
+  .icon-tile {
+    @apply flex items-center justify-center rounded-2xl bg-ink text-white;
+  }
+
+  /* Rounded media tile */
+  .tile {
+    @apply relative overflow-hidden rounded-[1.25rem] bg-paper;
+  }
+  .tile img { @apply h-full w-full object-cover grayscale transition-all duration-700; }
+  .tile:hover img { @apply scale-[1.04] grayscale-0; }
 }
 
 @layer utilities {
-  /* Glassmorphism — frosted glass over the mesh wallpaper */
+  /* Surfaces: solid white cards with soft shadows (the names are kept from the earlier theme). */
   .glass {
-    background: rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(16px) saturate(150%);
-    -webkit-backdrop-filter: blur(16px) saturate(150%);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgba(17, 17, 17, 0.06);
+    box-shadow: 0 1px 2px rgba(17, 17, 17, 0.04), 0 14px 34px -14px rgba(17, 17, 17, 0.14);
   }
   .glass-strong {
-    background: rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(24px) saturate(160%);
-    -webkit-backdrop-filter: blur(24px) saturate(160%);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.25);
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(17, 17, 17, 0.06);
+    box-shadow: 0 1px 2px rgba(17, 17, 17, 0.05), 0 24px 56px -22px rgba(17, 17, 17, 0.22);
   }
   .glass-card {
-    background: rgba(255, 255, 255, 0.06);
-    backdrop-filter: blur(12px) saturate(140%);
-    -webkit-backdrop-filter: blur(12px) saturate(140%);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+    background: #ffffff;
+    border: 1px solid rgba(17, 17, 17, 0.06);
+    box-shadow: 0 1px 2px rgba(17, 17, 17, 0.04), 0 14px 34px -16px rgba(17, 17, 17, 0.12);
   }
 
-  /* Gradient text */
-  .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-violet-400 to-cyan-300;
-  }
+  .text-gradient { color: #ef5a3c; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .text-balance { text-wrap: balance; }
+}
 
-  /* Neon border glow */
-  .neon-border {
-    box-shadow: 0 0 0 1px rgba(59,130,246,0.25), 0 0 24px rgba(59,130,246,0.2), 0 0 48px rgba(59,130,246,0.08);
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
-/* Scrollbar styles */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: rgba(10,10,26,0.5); }
-::-webkit-scrollbar-thumb { background: rgba(59,130,246,0.4); border-radius: 9999px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(59,130,246,0.6); }
+::-webkit-scrollbar-track { background: #f3f2ee; }
+::-webkit-scrollbar-thumb { background: #cfccc4; border-radius: 9999px; border: 2px solid #f3f2ee; }
+::-webkit-scrollbar-thumb:hover { background: #a9a69e; }

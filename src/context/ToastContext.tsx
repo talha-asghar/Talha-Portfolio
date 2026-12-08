@@ -32,11 +32,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               className="glass-strong rounded-2xl px-5 py-4 flex items-center gap-3 min-w-[280px] max-w-sm"
             >
               {t.type === 'success'
-                ? <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-                : <X className="w-5 h-5 text-rose-400 shrink-0" />
+                ? <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+                : <X className="w-5 h-5 text-rose-500 shrink-0" />
               }
-              <p className="text-sm font-medium text-slate-100">{t.message}</p>
-              <button onClick={() => remove(t.id)} className="ml-auto text-slate-400 hover:text-white">
+              <p className="text-sm font-medium text-ink">{t.message}</p>
+              <button onClick={() => remove(t.id)} className="ml-auto text-muted hover:text-ink">
                 <X className="w-4 h-4" />
               </button>
             </motion.div>

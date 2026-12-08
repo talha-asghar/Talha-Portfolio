@@ -4,6 +4,12 @@ export interface Project {
   description: string;
   tech_stack: string[];
   images: string[];
+  video_url?: string | null;
+  videos?: string[];
+  year?: string;
+  role?: string;
+  /** Short three-line pitch shown in the project ring. Falls back to description. */
+  summary?: string;
   category: string;
   live_url?: string | null;
   code_url?: string | null;

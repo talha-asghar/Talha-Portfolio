@@ -1,143 +1,149 @@
-import { useState, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useMemo } from 'react';
+import { motion } from 'framer-motion';
+import {
+  Atom, Box, Cloud, Code2, Cpu, Database, FileCode, GitBranch, Github, Globe, Layers,
+  Layout, Server, Terminal, type LucideIcon,
+} from 'lucide-react';
 import Section from '../Section';
 import { usePortfolio } from '../../context/PortfolioContext';
+import type { Skill } from '../../types';
 
-const CATEGORY_META: Record<string, { grad: string; bar: string }> = {
-  Languages:          { grad: 'from-blue-500 to-cyan-400',    bar: 'bg-gradient-to-r from-blue-500 to-cyan-400' },
-  'Frontend/Backend': { grad: 'from-violet-500 to-blue-500', bar: 'bg-gradient-to-r from-violet-500 to-blue-500' },
-  'AI & Cloud':       { grad: 'from-emerald-500 to-teal-400', bar: 'bg-gradient-to-r from-emerald-500 to-teal-400' },
-};
-
-function CircleProgress({ value }: { value: number }) {
-  const r = 22;
-  const circ = 2 * Math.PI * r;
-  return (
-    <div className="relative w-14 h-14 shrink-0">
-      <svg className="w-14 h-14 -rotate-90" viewBox="0 0 52 52">
-        <circle cx="26" cy="26" r={r} fill="none" strokeWidth="4.5" className="stroke-white/10" />
-        <motion.circle
-          cx="26" cy="26" r={r} fill="none" strokeWidth="4.5"
-          strokeLinecap="round"
-          stroke="url(#skill-grad)"
-          strokeDasharray={circ}
-          initial={{ strokeDashoffset: circ }}
-          whileInView={{ strokeDashoffset: circ - (value / 100) * circ }}
-          viewport={{ once: true }}
-          transition={{ duration: 1.2, ease: 'easeOut' }}
-        />
-        <defs>
-          <linearGradient id="skill-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#3b82f6" />
-            <stop offset="100%" stopColor="#8b5cf6" />
-          </linearGradient>
-        </defs>
-      </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-slate-200">{value}%</span>
-    </div>
-  );
+function getTechIcon(name: string): LucideIcon {
+  const n = name.toLowerCase();
+  if (n.includes('github')) return Github;
+  if (n === 'git') return GitBranch;
+  if (n.includes('tailwind') || n.includes('css') || n.includes('html') || n.includes('bootstrap')) return Globe;
+  if (n.includes('react') || n.includes('vue') || n.includes('angular')) return Atom;
+  if (n.includes('next') || n.includes('nuxt')) return Layout;
+  if (n.includes('node') || n.includes('express') || n.includes('nest')) return Server;
+  if (n.includes('sql') || n.includes('mongo') || n.includes('database') || n.includes('prisma') || n.includes('supabase') || n.includes('firebase')) return Database;
+  if (n.includes('python') || n.includes('java') || n.includes('c++') || n.includes('c#')) return Terminal;
+  if (n.includes('ts') || n.includes('typescript') || n.includes('javascript') || n.includes('js')) return FileCode;
+  if (n.includes('ai') || n.includes('machine') || n.includes('gpt') || n.includes('rag') || n.includes('agent') || n.includes('mcp')) return Cpu;
+  if (n.includes('cloud') || n.includes('aws') || n.includes('azure') || n.includes('gcp')) return Cloud;
+  if (n.includes('tailwind') || n.includes('css') || n.includes('html') || n.includes('bootstrap')) return Globe;
+  if (n.includes('docker') || n.includes('kubernetes') || n.includes('ci/cd')) return Box;
+  if (n.includes('redux') || n.includes('toolkit') || n.includes('state')) return Layers;
+  return Code2;
 }
 
-function SkillCard({ name, proficiency, meta }: { name: string; proficiency: number; meta: { grad: string; bar: string } }) {
+/** Colour treatments cycled across category cards, matching the site's colour blocks. */
+const THEMES = [
+  { card: 'bg-orchid-500 text-white', sub: 'text-white/70', line: 'border-white/15', track: 'bg-white/20', bar: 'bg-white', icon: 'bg-white/15' },
+  { card: 'bg-white text-ink shadow-glass', sub: 'text-muted', line: 'border-line', track: 'bg-ink/[0.07]', bar: 'bg-ink', icon: 'bg-page' },
+  { card: 'bg-ink text-white', sub: 'text-white/55', line: 'border-white/10', track: 'bg-white/15', bar: 'bg-sun', icon: 'bg-white/10' },
+];
+
+const ease = [0.22, 1, 0.36, 1] as const;
+
+function CategoryCard({ name, items, index }: { name: string; items: Skill[]; index: number }) {
+  const t = THEMES[index % THEMES.length];
+  const avg = Math.round(items.reduce((sum, s) => sum + s.proficiency, 0) / items.length);
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
+    <motion.article
+      initial={{ opacity: 0, y: 32 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      whileHover={{ y: -6, boxShadow: '0 8px 40px rgba(59,130,246,0.2), 0 0 0 1px rgba(59,130,246,0.15)' }}
-      transition={{ duration: 0.3 }}
-      className="relative glass-card rounded-2xl p-5 flex items-center gap-4 cursor-default overflow-hidden group"
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{ duration: 0.75, ease, delay: index * 0.1 }}
+      className={`flex flex-col rounded-[1.75rem] p-6 sm:p-7 ${t.card}`}
     >
-      <div className={`absolute -top-6 -left-6 w-20 h-20 rounded-full bg-gradient-to-br ${meta.grad} opacity-10 group-hover:opacity-20 blur-xl transition-opacity`} />
-      <CircleProgress value={proficiency} />
-      <div className="flex-1 min-w-0">
-        <p className="font-semibold text-white truncate">{name}</p>
-        <div className="mt-2 h-1.5 rounded-full bg-white/10 overflow-hidden">
-          <motion.div
-            className={`h-full rounded-full ${meta.bar}`}
-            initial={{ width: 0 }}
-            whileInView={{ width: `${proficiency}%` }}
-            viewport={{ once: true }}
-            transition={{ duration: 1.1, ease: 'easeOut', delay: 0.1 }}
-          />
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <span className={`font-mono text-[10px] uppercase tracking-[0.14em] ${t.sub}`}>({String(index + 1).padStart(2, '0')}) · avg {avg}%</span>
+          <h3 className="mt-3 font-display text-[1.75rem] font-bold leading-[1.05] tracking-[-0.035em] sm:text-3xl">{name}</h3>
         </div>
+        <span className="font-display text-5xl font-black leading-none tracking-[-0.05em] opacity-90">{String(items.length).padStart(2, '0')}</span>
       </div>
-    </motion.div>
+
+      <ul className={`mt-7 border-t ${t.line}`}>
+        {items.map((s, i) => {
+          const Icon = getTechIcon(s.name);
+          return (
+            <li key={s.id} className={`group border-b py-3 last:border-b-0 ${t.line}`}>
+              <div className="flex items-center gap-3">
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 ${t.icon}`}>
+                  <Icon className="h-4 w-4" strokeWidth={1.8} aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1 truncate text-[15px] font-medium transition-transform duration-300 group-hover:translate-x-1">{s.name}</span>
+                <span className={`font-mono text-xs ${t.sub}`}>{s.proficiency}%</span>
+              </div>
+              <div className={`ml-11 mt-2 h-[3px] overflow-hidden rounded-full ${t.track}`}>
+                <motion.div
+                  initial={{ width: 0 }}
+                  whileInView={{ width: `${s.proficiency}%` }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 1, ease, delay: 0.2 + i * 0.05 }}
+                  className={`h-full rounded-full ${t.bar}`}
+                />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </motion.article>
   );
 }
 
-const CARDS_PER_PAGE = 6;
+function SkillPill({ name }: { name: string }) {
+  const Icon = getTechIcon(name);
+  return (
+    <span className="flex shrink-0 items-center gap-2.5 rounded-full border border-line bg-white px-5 py-3 font-display text-base font-semibold tracking-[-0.01em] text-ink sm:text-lg">
+      <Icon className="h-4 w-4 text-orchid-500" strokeWidth={2} aria-hidden /> {name}
+    </span>
+  );
+}
 
 export default function Skills() {
   const { skills } = usePortfolio();
-  const categories = Array.from(new Set(skills.map((s) => s.category)));
-  const [activeTab, setActiveTab] = useState(categories[0] ?? '');
-  const [page, setPage] = useState(0);
-  const sliderRef = useRef<HTMLDivElement>(null);
 
-  const filtered = skills.filter((s) => s.category === activeTab);
-  const totalPages = Math.ceil(filtered.length / CARDS_PER_PAGE);
-  const visible = filtered.slice(page * CARDS_PER_PAGE, (page + 1) * CARDS_PER_PAGE);
-  const meta = CATEGORY_META[activeTab] ?? CATEGORY_META['Languages'];
+  const groups = useMemo(() => {
+    const sorted = [...skills].sort((a, b) => a.sort_order - b.sort_order);
+    const map = new Map<string, Skill[]>();
+    sorted.forEach((s) => map.set(s.category, [...(map.get(s.category) ?? []), s]));
+    return Array.from(map, ([name, items]) => ({ name, items }));
+  }, [skills]);
 
-  const handleTab = (cat: string) => { setActiveTab(cat); setPage(0); };
+  const avg = skills.length ? Math.round(skills.reduce((sum, s) => sum + s.proficiency, 0) / skills.length) : 0;
+  const names = skills.map((s) => s.name);
+  const half = Math.ceil(names.length / 2);
+  const rows = [names.slice(0, half), names.slice(half)];
 
   return (
-    <Section id="skills" title="Skills & Expertise" subtitle="Technologies I work with across languages, frameworks, and AI/cloud platforms.">
-      <div className="flex flex-wrap justify-center gap-3 mb-10">
-        {categories.map((cat) => {
-          const m = CATEGORY_META[cat] ?? CATEGORY_META['Languages'];
-          return (
-            <button
-              key={cat}
-              onClick={() => handleTab(cat)}
-              className={`px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
-                activeTab === cat
-                  ? `bg-gradient-to-r ${m.grad} text-white shadow-neon-blue scale-105`
-                  : 'glass text-slate-300 hover:scale-105'
-              }`}
-            >
-              {cat}
-            </button>
-          );
-        })}
+    <Section id="skills" index="02" title={<>Skills &amp; <em>expertise</em></>} subtitle="A focused toolkit across languages, frameworks and AI / cloud platforms.">
+      {/* summary */}
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.7, ease }}
+        className="mb-4 grid grid-cols-3 divide-x divide-line rounded-[1.5rem] bg-white shadow-glass"
+      >
+        {[
+          { v: String(skills.length).padStart(2, '0'), l: 'Technologies' },
+          { v: `${avg}%`, l: 'Avg. proficiency' },
+          { v: String(groups.length).padStart(2, '0'), l: 'Disciplines' },
+        ].map((s) => (
+          <div key={s.l} className="px-3 py-5 text-center sm:px-6 sm:py-6">
+            <p className="font-display text-3xl font-black tracking-[-0.04em] text-ink sm:text-5xl">{s.v}</p>
+            <p className="label mt-1 !text-[9px] sm:!text-[11px]">{s.l}</p>
+          </div>
+        ))}
+      </motion.div>
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 md:[&>*:last-child:nth-child(odd)]:col-span-2 lg:[&>*:last-child:nth-child(odd)]:col-span-1">
+        {groups.map((g, i) => (
+          <CategoryCard key={g.name} name={g.name} items={g.items} index={i} />
+        ))}
       </div>
 
-      <div ref={sliderRef}>
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab + page}
-            initial={{ opacity: 0, x: 30 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -30 }}
-            transition={{ duration: 0.35 }}
-            className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"
-          >
-            {visible.map((s) => (
-              <SkillCard key={s.id} name={s.name} proficiency={s.proficiency} meta={meta} />
-            ))}
-          </motion.div>
-        </AnimatePresence>
-
-        {totalPages > 1 && (
-          <div className="flex items-center justify-center gap-3 mt-8">
-            <button onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}
-              className="w-10 h-10 rounded-xl glass flex items-center justify-center text-slate-300 disabled:opacity-30 hover:text-blue-400 transition-colors">
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <div className="flex gap-2">
-              {Array.from({ length: totalPages }).map((_, i) => (
-                <button key={i} onClick={() => setPage(i)}
-                  className={`rounded-full transition-all ${i === page ? 'w-6 h-2.5 bg-blue-500' : 'w-2.5 h-2.5 bg-white/20 hover:bg-blue-400'}`} />
-              ))}
-            </div>
-            <button onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))} disabled={page === totalPages - 1}
-              className="w-10 h-10 rounded-xl glass flex items-center justify-center text-slate-300 disabled:opacity-30 hover:text-blue-400 transition-colors">
-              <ChevronRight className="w-4 h-4" />
-            </button>
+      {/* moving stack */}
+      <div className="-mx-4 mt-14 space-y-3 overflow-hidden sm:mx-0 [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]" aria-hidden>
+        {rows.map((row, r) => (
+          <div key={r} className={`flex w-max animate-marquee gap-3 ${r === 1 ? '[animation-direction:reverse]' : ''}`}>
+            {[...row, ...row].map((n, i) => <SkillPill key={`${n}-${i}`} name={n} />)}
           </div>
-        )}
+        ))}
       </div>
     </Section>
   );
