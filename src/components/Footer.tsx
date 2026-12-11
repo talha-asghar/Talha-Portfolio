@@ -1,5 +1,4 @@
 import { Github, Linkedin, Mail, ArrowUp, ArrowUpRight } from 'lucide-react';
-import AsciiField from './effects/AsciiField';
 
 const NAV_LINKS = [
   { label: 'About', href: '/#about' },
@@ -38,10 +37,6 @@ export default function Footer() {
     <footer className="px-3 pb-3 pt-6 sm:px-5 sm:pb-5">
       <div className="mx-auto max-w-[1400px] overflow-hidden rounded-[2rem] bg-ink text-white md:rounded-[2.5rem]">
         <MarqueeLine />
-
-        <div className="h-[150px] border-b border-white/10 sm:h-[210px] md:h-[260px]">
-          <AsciiField text="TALHA ASGHAR" />
-        </div>
 
         <div className="grid gap-12 px-6 py-12 sm:px-10 md:grid-cols-[1.4fr_1fr_1fr] md:px-14 md:py-16">
           <div>

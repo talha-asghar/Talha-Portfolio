@@ -59,7 +59,7 @@ const BASE_PITCH = 5;
 /** Gap between the print hems and the water surface. */
 const FLOOR_GAP = 0.035;
 /** Where the tops of the front prints sit in the ring, in NDC (1 = top edge): low enough to clear the heading. */
-const PRINT_TOP_NDC = 0.16;
+const PRINT_TOP_NDC = 0.22;
 const GRID_X = 12;
 const GRID_Y = 14;
 const DOTS = 120;

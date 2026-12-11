@@ -65,7 +65,7 @@ export default function Contact() {
   };
 
   return (
-    <Section id="contact" index="05" align="center" title={<><span className="text-ink/35">Have a project in mind?</span><br />Let's build it <em>together</em>.</>} subtitle="Tell me what you are working on. I usually reply within a day.">
+    <Section id="contact" index="06" align="center" title={<><span className="text-ink/35">Have a project in mind?</span><br />Let's build it <em>together</em>.</>} subtitle="Tell me what you are working on. I usually reply within a day.">
       <div className="grid gap-6 md:grid-cols-[0.9fr_1.1fr]">
         <div className="space-y-4">
           <motion.div
@@ -78,7 +78,7 @@ export default function Contact() {
             <div className="h-[200px] sm:h-[220px]">
               <DitherExplosion text="SAY HI" />
             </div>
-            <span className="pointer-events-none absolute bottom-3 left-4 font-mono text-[9px] uppercase tracking-[0.16em] text-muted">Click to detonate · hover to scatter</span>
+            <span className="label pointer-events-none absolute bottom-4 left-5">Click or hover me</span>
           </motion.div>
           {CONTACT_ITEMS.map((item, i) => (
             <motion.a

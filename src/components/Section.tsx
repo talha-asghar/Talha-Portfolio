@@ -11,15 +11,20 @@ interface SectionProps {
   align?: 'left' | 'center';
 }
 
-export function SectionLabel({ children, index }: { children: ReactNode; index?: string }) {
+/** The one section eyebrow used across the site: (+) Name (NN). */
+export function SectionLabel({ children, index, tone = 'dark' }: { children: ReactNode; index?: string; tone?: 'dark' | 'light' }) {
+  const light = tone === 'light';
   return (
-    <span className="label inline-flex items-center gap-2 !text-ink">
-      <span className="flex h-4 w-4 items-center justify-center rounded-full border border-ink text-[10px] leading-none">+</span>
+    <span className={`label inline-flex items-center gap-2 ${light ? '!text-white' : '!text-ink'}`}>
+      <span className={`flex h-4 w-4 items-center justify-center rounded-full border text-[10px] leading-none ${light ? 'border-white' : 'border-ink'}`}>+</span>
       {children}
-      {index && <span className="text-muted">({index})</span>}
+      {index && <span className={light ? 'text-white/50' : 'text-muted'}>({index})</span>}
     </span>
   );
 }
+
+/** Shared section title style, so every heading on the page has the same size, weight and rhythm. */
+export const SECTION_TITLE = 'text-balance font-display text-[2.4rem] font-bold leading-[1.02] tracking-[-0.035em] sm:text-5xl md:text-6xl';
 
 export default function Section({ id, index, title, subtitle, children, align = 'left' }: SectionProps) {
   const centered = align === 'center';
@@ -35,7 +40,7 @@ export default function Section({ id, index, title, subtitle, children, align = 
         >
           <div>
             <SectionLabel index={index}>{id}</SectionLabel>
-            <h2 className="mt-5 text-balance font-display text-[2.4rem] font-bold leading-[1.02] tracking-[-0.035em] text-ink sm:text-5xl md:text-6xl">
+            <h2 className={`mt-5 text-ink ${SECTION_TITLE}`}>
               {title}
             </h2>
           </div>

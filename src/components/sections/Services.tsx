@@ -4,21 +4,24 @@ import {
   Cpu, Bot, Layers, Zap, Globe, ArrowRight, type LucideIcon,
 } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
+import { SectionLabel, SECTION_TITLE } from '../Section';
 import { videoPreview } from '../../lib/media';
 import ImageAccordion from '../effects/ImageAccordion';
 import type { Project } from '../../types';
 
-/** A representative still for a project: its first image, else its video poster. */
-function coverOf(p: Project): string | null {
-  return p.images?.find(Boolean) ?? videoPreview(p.video_url)?.poster ?? null;
+/** Only projects with a video: its light preview clip plays in the open panel, its poster shows in the folded ones. */
+function videoOf(p: Project): { title: string; poster: string; clip: string } | null {
+  const v = videoPreview(p.video_url) ?? (p.videos ?? []).map(videoPreview).find(Boolean) ?? null;
+  return v ? { title: p.title, poster: v.poster, clip: v.clip } : null;
 }
 
-/** Which project best illustrates a service, by keywords; falls back to the next unused cover. */
+/** Which video project best illustrates a service, by keywords; falls back to the next unused one. */
+// first match wins, so the more specific "automation" rule comes before the general "AI" one
 const PICKS: [RegExp, RegExp][] = [
-  [/\bai\b|rag/i, /synapse|lifevault|ai studio/i],
-  [/web/i, /homevista|novu|maison/i],
-  [/mobile/i, /oneinbox|dream|fashion/i],
-  [/automation/i, /healthcare|caremonex|lifevault/i],
+  [/automation/i, /healthcare|unitbers/i],
+  [/\bai\b|rag/i, /synapse|ai studio/i],
+  [/web/i, /novu|maison|savarra/i],
+  [/mobile/i, /blendy|emberleaf|tidewell/i],
 ];
 
 const ICONS: Record<string, LucideIcon> = {
@@ -35,15 +38,19 @@ export function resolveIcon(name: string): LucideIcon {
 export default function Services() {
   const { services, projects } = usePortfolio();
 
-  const covers = projects.map((p) => ({ title: p.title, src: coverOf(p) })).filter((c): c is { title: string; src: string } => !!c.src);
+  const reels = projects.map(videoOf).filter((v): v is NonNullable<typeof v> => !!v);
   const used = new Set<string>();
   const panels = services.map((s, i) => {
     const pick = PICKS.find(([svc]) => svc.test(s.title));
-    let cover = pick ? covers.find((c) => pick[1].test(c.title) && !used.has(c.src)) : undefined;
-    cover ??= covers.find((c) => !used.has(c.src)) ?? covers[i % Math.max(1, covers.length)];
-    if (cover) used.add(cover.src);
+    let reel = pick ? reels.find((r) => pick[1].test(r.title) && !used.has(r.clip)) : undefined;
+    reel ??= reels.find((r) => !used.has(r.clip)) ?? reels[i % Math.max(1, reels.length)];
+    if (reel) used.add(reel.clip);
     const Icon = resolveIcon(s.icon);
-    return { id: s.id, title: s.title, text: s.description, image: cover?.src ?? '/assets/images/technology-mesh.jpg', icon: <Icon className="h-4 w-4" /> };
+    return {
+      id: s.id, title: s.title, text: s.description,
+      image: reel?.poster ?? '/assets/images/technology-mesh.jpg', video: reel?.clip, project: reel?.title,
+      icon: <Icon className="h-4 w-4" />,
+    };
   });
 
   return (
@@ -57,8 +64,8 @@ export default function Services() {
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col"
           >
-            <span className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-white/60">+ Services (03)</span>
-            <h2 className="mt-5 font-display text-[2.4rem] font-bold leading-[1.02] tracking-[-0.035em] sm:text-5xl md:text-6xl">
+            <SectionLabel index="03" tone="light">Services</SectionLabel>
+            <h2 className={`mt-5 ${SECTION_TITLE}`}>
               What I <em>do</em>
             </h2>
             <div className="mt-8 flex items-end gap-4">

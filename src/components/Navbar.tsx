@@ -8,6 +8,7 @@ const LINKS = [
   { label: 'Skills', href: '/#skills' },
   { label: 'Services', href: '/#services' },
   { label: 'Projects', href: '/#projects' },
+  { label: 'Gallery', href: '/#gallery' },
   { label: 'Contact', href: '/#contact' },
 ];
 

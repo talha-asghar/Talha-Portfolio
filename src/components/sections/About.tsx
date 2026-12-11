@@ -133,8 +133,8 @@ export default function About() {
         <div className="mt-3 grid gap-3 sm:mt-4 sm:gap-4 lg:grid-cols-[0.75fr_1.6fr]">
         <motion.div {...inView()} className="relative flex min-h-[380px] flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-glass">
           <div className="flex items-center justify-between px-6 pt-6">
-            <span className="label">Particle portrait</span>
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">hover me</span>
+            <span className="label">Portrait</span>
+            <span className="label">Hover me</span>
           </div>
           <div className="relative min-h-[320px] flex-1">
             <ParticlePortrait src={PROFILE} className="absolute inset-0" />
