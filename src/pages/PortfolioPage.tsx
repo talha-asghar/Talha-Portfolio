@@ -6,6 +6,7 @@ import Services from '../components/sections/Services';
 import Skills from '../components/sections/Skills';
 import Projects from '../components/sections/Projects';
 import Contact from '../components/sections/Contact';
+import SpiralGallery from '../components/effects/SpiralGallery';
 import { usePortfolio } from '../context/PortfolioContext';
 import { Loader2 } from 'lucide-react';
 import { useEffect } from 'react';
@@ -39,6 +40,7 @@ export default function PortfolioPage() {
             <Skills />
             <Services />
             <Projects />
+            <SpiralGallery />
             <Contact />
           </>
         )}

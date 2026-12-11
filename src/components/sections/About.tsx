@@ -3,6 +3,9 @@ import { animate, motion, useInView } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, GraduationCap, MapPin } from 'lucide-react';
 import { SectionLabel } from '../Section';
 import { usePortfolio } from '../../context/PortfolioContext';
+import ParticlePortrait from '../effects/ParticlePortrait';
+
+const PROFILE = '/assets/images/profile/IMG_20230617_112838_124751.jpg';
 
 const FOCUS = ['Agentic AI', 'RAG pipelines', 'MCP servers', 'Next.js', 'React Native', 'Healthcare / FHIR'];
 
@@ -126,16 +129,26 @@ export default function About() {
           </motion.article>
         </div>
 
-        {/* journey */}
-        <motion.div {...inView()} className="mt-3 rounded-[1.75rem] bg-white p-6 shadow-glass sm:mt-4 sm:p-8">
+        {/* particle portrait + journey */}
+        <div className="mt-3 grid gap-3 sm:mt-4 sm:gap-4 lg:grid-cols-[0.75fr_1.6fr]">
+        <motion.div {...inView()} className="relative flex min-h-[380px] flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-glass">
+          <div className="flex items-center justify-between px-6 pt-6">
+            <span className="label">Particle portrait</span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">hover me</span>
+          </div>
+          <div className="relative min-h-[320px] flex-1">
+            <ParticlePortrait src={PROFILE} className="absolute inset-0" />
+          </div>
+        </motion.div>
+        <motion.div {...inView(0.05)} className="rounded-[1.75rem] bg-white p-6 shadow-glass sm:p-8">
           <div className="flex items-center justify-between">
             <span className="label">My journey</span>
             <ArrowUpRight className="h-5 w-5 text-muted" />
           </div>
-          <ol className="relative mt-8 grid gap-7 md:grid-cols-4 md:gap-6">
-            <span className="absolute bottom-2 left-[5px] top-2 w-px bg-line md:bottom-auto md:left-0 md:right-0 md:top-[5px] md:h-px md:w-auto" aria-hidden />
+          <ol className="relative mt-8 grid gap-7 md:grid-cols-2 md:gap-x-6 md:gap-y-10">
+            <span className="absolute bottom-2 left-[5px] top-2 w-px bg-line md:hidden" aria-hidden />
             {JOURNEY.map((j, i) => (
-              <motion.li key={j.title} {...inView(i * 0.08)} className="relative pl-7 md:pl-0 md:pt-8">
+              <motion.li key={j.title} {...inView(i * 0.08)} className="relative pl-7 md:border-t md:border-line md:pl-0 md:pt-8">
                 <span className={`absolute left-0 top-1 h-[11px] w-[11px] rounded-full border-2 border-white md:top-0 ${i === JOURNEY.length - 1 ? 'bg-orchid-500 ring-4 ring-orchid-500/20' : 'bg-ink'}`} />
                 <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">{j.year}</span>
                 <p className="mt-1.5 font-display text-lg font-bold tracking-[-0.02em] text-ink">{j.title}</p>
@@ -144,6 +157,7 @@ export default function About() {
             ))}
           </ol>
         </motion.div>
+        </div>
       </div>
     </section>
   );

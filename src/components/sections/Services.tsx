@@ -1,9 +1,25 @@
 import { motion } from 'framer-motion';
 import {
   BrainCircuit, Code2, Smartphone, Workflow, Sparkles, Cloud, Database,
-  Cpu, Bot, Layers, Zap, Globe, ArrowRight, ArrowUpRight, type LucideIcon,
+  Cpu, Bot, Layers, Zap, Globe, ArrowRight, type LucideIcon,
 } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
+import { videoPreview } from '../../lib/media';
+import ImageAccordion from '../effects/ImageAccordion';
+import type { Project } from '../../types';
+
+/** A representative still for a project: its first image, else its video poster. */
+function coverOf(p: Project): string | null {
+  return p.images?.find(Boolean) ?? videoPreview(p.video_url)?.poster ?? null;
+}
+
+/** Which project best illustrates a service, by keywords; falls back to the next unused cover. */
+const PICKS: [RegExp, RegExp][] = [
+  [/\bai\b|rag/i, /synapse|lifevault|ai studio/i],
+  [/web/i, /homevista|novu|maison/i],
+  [/mobile/i, /oneinbox|dream|fashion/i],
+  [/automation/i, /healthcare|caremonex|lifevault/i],
+];
 
 const ICONS: Record<string, LucideIcon> = {
   BrainCircuit, Code2, Smartphone, Workflow, Sparkles, Cloud, Database,
@@ -17,7 +33,18 @@ export function resolveIcon(name: string): LucideIcon {
 }
 
 export default function Services() {
-  const { services } = usePortfolio();
+  const { services, projects } = usePortfolio();
+
+  const covers = projects.map((p) => ({ title: p.title, src: coverOf(p) })).filter((c): c is { title: string; src: string } => !!c.src);
+  const used = new Set<string>();
+  const panels = services.map((s, i) => {
+    const pick = PICKS.find(([svc]) => svc.test(s.title));
+    let cover = pick ? covers.find((c) => pick[1].test(c.title) && !used.has(c.src)) : undefined;
+    cover ??= covers.find((c) => !used.has(c.src)) ?? covers[i % Math.max(1, covers.length)];
+    if (cover) used.add(cover.src);
+    const Icon = resolveIcon(s.icon);
+    return { id: s.id, title: s.title, text: s.description, image: cover?.src ?? '/assets/images/technology-mesh.jpg', icon: <Icon className="h-4 w-4" /> };
+  });
 
   return (
     <section id="services" className="relative scroll-mt-24 px-3 py-10 sm:px-5 md:py-16">
@@ -52,37 +79,14 @@ export default function Services() {
             </a>
           </motion.div>
 
-          <ul className="border-t border-white/15">
-            {services.map((s, i) => {
-              const Icon = resolveIcon(s.icon);
-              return (
-                <motion.li
-                  key={s.id}
-                  initial={{ opacity: 0, x: 30 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, margin: '-40px' }}
-                  transition={{ duration: 0.7, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                  className="group border-b border-white/15"
-                >
-                  <div className="flex items-start gap-4 py-6 sm:gap-6 sm:py-7">
-                    <span className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 text-white/80 transition-colors duration-300 group-hover:border-white group-hover:bg-white group-hover:text-ink">
-                      <Icon className="h-4 w-4" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-display text-2xl font-semibold tracking-[-0.03em] transition-transform duration-500 group-hover:translate-x-1 sm:text-3xl md:text-4xl">
-                        {s.title}
-                        <sup className="ml-1.5 font-mono text-[11px] font-medium tracking-normal text-white/50">{String(i + 1).padStart(2, '0')}</sup>
-                      </h3>
-                      <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/60 md:grid md:grid-rows-[0fr] md:opacity-0 md:transition-all md:duration-500 md:group-hover:grid-rows-[1fr] md:group-hover:opacity-100">
-                        <span className="overflow-hidden">{s.description}</span>
-                      </p>
-                    </div>
-                    <ArrowUpRight className="mt-2 hidden h-6 w-6 shrink-0 text-white/40 transition-all duration-300 group-hover:rotate-45 group-hover:text-white sm:block" />
-                  </div>
-                </motion.li>
-              );
-            })}
-          </ul>
+          <motion.div
+            initial={{ opacity: 0, x: 30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: '-40px' }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <ImageAccordion panels={panels} />
+          </motion.div>
         </div>
       </div>
     </section>

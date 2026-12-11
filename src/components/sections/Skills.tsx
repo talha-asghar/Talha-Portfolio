@@ -7,6 +7,17 @@ import {
 import Section from '../Section';
 import { usePortfolio } from '../../context/PortfolioContext';
 import type { Skill } from '../../types';
+import ExplodedView, { type ExplodedLayer } from '../effects/ExplodedView';
+
+/** Bottom plate first. */
+const STACK: ExplodedLayer[] = [
+  { name: 'Cloud', detail: 'Azure CI/CD · AWS · Vercel', plate: 'bg-ink text-white border-white/10' },
+  { name: 'Data', detail: 'SQL · MongoDB · Supabase · Firebase', plate: 'bg-sky text-ink border-ink/10' },
+  { name: 'API', detail: 'Node · Express · Django · REST', plate: 'bg-white text-ink border-line' },
+  { name: 'AI agents', detail: 'Agentic AI · RAG · MCP servers', plate: 'bg-orchid-500 text-white border-white/20' },
+  { name: 'State', detail: 'Redux Toolkit · TypeScript', plate: 'bg-sun text-ink border-ink/10' },
+  { name: 'Interface', detail: 'React · Next.js · React Native', plate: 'bg-white/90 text-ink border-line backdrop-blur' },
+];
 
 function getTechIcon(name: string): LucideIcon {
   const n = name.toLowerCase();
@@ -135,6 +146,10 @@ export default function Skills() {
         {groups.map((g, i) => (
           <CategoryCard key={g.name} name={g.name} items={g.items} index={i} />
         ))}
+      </div>
+
+      <div className="mt-4">
+        <ExplodedView layers={STACK} />
       </div>
 
       {/* moving stack */}

@@ -8,6 +8,7 @@ import AdminDashboard from './pages/AdminDashboard';
 import ProjectDetailPage from './pages/ProjectDetailPage';
 import type { ReactNode } from 'react';
 import CursorFollower from './components/Cursorfollower';
+import { EffectDefs } from './components/effects/VenomButton';
 function ProtectedRoute({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAuth();
   if (!isAuthenticated) return <Navigate to="/admin" replace />;
@@ -21,6 +22,7 @@ export default function App() {
       <PortfolioProvider>
         <AuthProvider>
           <CursorFollower />
+          <EffectDefs />
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<PortfolioPage />} />

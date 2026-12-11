@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import { Send, MapPin } from 'lucide-react';
 import Section from '../Section';
 import { useToast } from '../../context/ToastContext';
+import DitherExplosion from '../effects/DitherExplosion';
+import VenomButton from '../effects/VenomButton';
 
 const PHONE = '03089460061';
 const EMAIL = 'ta449011@gmail.com';
@@ -66,6 +68,18 @@ export default function Contact() {
     <Section id="contact" index="05" align="center" title={<><span className="text-ink/35">Have a project in mind?</span><br />Let's build it <em>together</em>.</>} subtitle="Tell me what you are working on. I usually reply within a day.">
       <div className="grid gap-6 md:grid-cols-[0.9fr_1.1fr]">
         <div className="space-y-4">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="glass-card relative overflow-hidden rounded-[1.5rem]"
+          >
+            <div className="h-[200px] sm:h-[220px]">
+              <DitherExplosion text="SAY HI" />
+            </div>
+            <span className="pointer-events-none absolute bottom-3 left-4 font-mono text-[9px] uppercase tracking-[0.16em] text-muted">Click to detonate · hover to scatter</span>
+          </motion.div>
           {CONTACT_ITEMS.map((item, i) => (
             <motion.a
               key={item.label}
@@ -141,13 +155,9 @@ export default function Contact() {
               className="field resize-none"
             />
           </div>
-          <button
-            type="submit"
-            disabled={sending}
-            className="btn-primary w-full !py-3.5"
-          >
+          <VenomButton type="submit" disabled={sending} className="w-full !py-3.5">
             {sending ? 'Sending...' : <><Send className="w-4 h-4" /> Send Message</>}
-          </button>
+          </VenomButton>
         </motion.form>
       </div>
     </Section>

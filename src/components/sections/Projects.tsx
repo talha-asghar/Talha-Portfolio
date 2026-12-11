@@ -259,63 +259,79 @@ export default function Projects() {
         tabIndex={0}
         role="region"
         aria-roledescription="carousel"
-        aria-label="Projects ring. Use the left and right arrow keys to turn, up and down to tilt, Enter to open the front project and Escape to close it."
-        className="relative h-[100svh] min-h-[560px] w-full select-none overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orchid-300"
+        aria-label="Projects hall. Use the left and right arrow keys to turn, up and down to tilt, Enter to open the front project and Escape to close it."
+        className="mirror-hall relative h-[100svh] min-h-[600px] w-full select-none overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orchid-300"
       >
+        {/* the hall: a pale sky and a still-water floor; the engine moves the waterline */}
+        <div className="mirror-sky pointer-events-none absolute inset-0" aria-hidden />
+        <div className="mirror-water pointer-events-none absolute inset-x-0 bottom-0" aria-hidden>
+          <div className="mirror-caustics absolute inset-0" />
+        </div>
+
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full cursor-grab touch-pan-y active:cursor-grabbing" />
 
-
         {/* header */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-4 px-6 pt-28 md:px-10 [@media(max-height:520px)]:pt-20">
-          <motion.div animate={{ opacity: openIndex === null ? 1 : 0, y: openIndex === null ? 0 : -12 }} transition={{ duration: 0.5 }}>
-            <span className="label">04 / Projects</span>
-            <h2 className="mt-2 font-display text-4xl font-bold leading-none text-ink md:text-6xl [@media(max-height:520px)]:text-3xl">Selected works</h2>
-          </motion.div>
-          <AnimatePresence>
-            {openIndex === null && (
-              <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
-                className="pointer-events-auto flex flex-wrap justify-end gap-2">
-                <button
-                  onClick={() => {
-                    if (tilted) engine()?.frontView(); else engine()?.tilt(84);
-                    setTilted((t) => !t);
-                  }}
-                  className="btn-glass !px-4 !py-2 text-[11px] uppercase tracking-[0.16em]"
-                >
-                  {tilted ? 'Front view' : 'Top view'}
-                </button>
-                <button onClick={() => engine()?.step(-1)} className="icon-btn" aria-label="Previous project"><ArrowLeft className="h-4 w-4" /></button>
-                <button onClick={() => engine()?.step(1)} className="icon-btn" aria-label="Next project"><ArrowRight className="h-4 w-4" /></button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+        <motion.div
+          animate={{ opacity: openIndex === null ? 1 : 0, y: openIndex === null ? 0 : -12 }}
+          transition={{ duration: 0.5 }}
+          className="pointer-events-none absolute inset-x-0 top-0 px-6 pt-24 text-center md:pt-28 [@media(max-height:620px)]:pt-16"
+        >
+          <span className="font-mono text-[10px] uppercase tracking-[0.38em] text-muted">
+            04 · Projects <span className="text-ink">· Collection N° {pad(total)}</span>
+          </span>
+          <h2 className="mt-3 font-display text-5xl font-light leading-none tracking-[-0.03em] text-ink md:text-7xl [@media(max-height:620px)]:text-4xl">
+            Selected <em>works</em>
+          </h2>
+          <p className="mt-3 text-xs tracking-[0.08em] text-muted md:text-sm">Live products, suspended over still water</p>
+        </motion.div>
+
+        <AnimatePresence>
+          {openIndex === null && (
+            <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
+              className="absolute right-4 top-24 z-10 flex gap-2 md:right-10 md:top-28">
+              <button
+                onClick={() => {
+                  if (tilted) engine()?.frontView(); else engine()?.tilt(84);
+                  setTilted((t) => !t);
+                }}
+                className="btn-glass hidden !px-4 !py-2 text-[11px] uppercase tracking-[0.16em] sm:inline-flex"
+              >
+                {tilted ? 'Front view' : 'Top view'}
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* footer HUD */}
         <AnimatePresence>
           {openIndex === null && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.6 } }} exit={{ opacity: 0 }}
-              className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 px-6 pb-8 md:px-10">
-              <p className="label hidden max-w-xs leading-relaxed sm:block">
-                Drag or use ← → to turn · ↑ ↓ to tilt · click the front print to open
-              </p>
-              <div className="ml-auto text-right">
-                <p className="label tabular">{pad(front + 1)} / {pad(total)}</p>
-                <div className="relative mt-1 h-9 overflow-hidden md:h-11">
-                  <AnimatePresence mode="popLayout" initial={false}>
-                    <motion.p
-                      key={current?.id}
-                      initial={{ y: '100%' }}
-                      animate={{ y: 0 }}
-                      exit={{ y: '-100%' }}
-                      transition={{ duration: 0.6, ease: revealEase }}
-                      className="font-display text-2xl font-bold uppercase leading-[2.25rem] text-ink md:text-3xl md:leading-[2.75rem]"
-                    >
-                      {current?.title}
-                    </motion.p>
-                  </AnimatePresence>
-                </div>
+              className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center px-6 pb-7 text-center">
+              <p className="font-mono text-[11px] tracking-[0.3em] text-muted tabular"><span className="font-semibold text-ink">{pad(front + 1)}</span> / {pad(total)}</p>
+              <div className="relative mt-1 h-10 overflow-hidden md:h-12">
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.p
+                    key={current?.id}
+                    initial={{ y: '100%', opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: '-100%', opacity: 0 }}
+                    transition={{ duration: 0.6, ease: revealEase }}
+                    className="font-display text-3xl font-light uppercase leading-[2.5rem] tracking-[0.12em] text-ink/80 md:text-4xl md:leading-[3rem]"
+                  >
+                    {current?.title}
+                  </motion.p>
+                </AnimatePresence>
               </div>
+              <div className="pointer-events-auto mt-3 flex items-center gap-3">
+                <button onClick={() => engine()?.step(-1)} className="icon-btn !h-8 !w-8" aria-label="Previous project"><ArrowLeft className="h-3.5 w-3.5" /></button>
+                <div className="flex items-center gap-1.5" aria-hidden>
+                  {projects.map((p, i) => (
+                    <span key={p.id} className={`h-1 rounded-full transition-all duration-500 ${i === front ? 'w-6 bg-ink' : 'w-1 bg-ink/25'}`} />
+                  ))}
+                </div>
+                <button onClick={() => engine()?.step(1)} className="icon-btn !h-8 !w-8" aria-label="Next project"><ArrowRight className="h-3.5 w-3.5" /></button>
+              </div>
+              <p className="label mt-3 hidden !text-[10px] sm:block">Drag to spin · click the front print to open</p>
             </motion.div>
           )}
         </AnimatePresence>

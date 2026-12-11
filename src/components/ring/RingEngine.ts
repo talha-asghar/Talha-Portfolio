@@ -54,6 +54,12 @@ const ASPECTS = [0.8, 1.0, 0.72, 1.28, 0.86, 0.76, 1.14, 0.82];
 const TONES = ['#f4e4f1', '#e7e1f7', '#fbe6ed', '#e3edf7', '#f6ecdc', '#e5f1ea'];
 const FOV = (32 * Math.PI) / 180;
 const MAX_PITCH = 84;
+/** Resting tilt: the camera looks slightly down onto the water floor. */
+const BASE_PITCH = 5;
+/** Gap between the print hems and the water surface. */
+const FLOOR_GAP = 0.035;
+/** Where the tops of the front prints sit in the ring, in NDC (1 = top edge): low enough to clear the heading. */
+const PRINT_TOP_NDC = 0.16;
 const GRID_X = 12;
 const GRID_Y = 14;
 const DOTS = 120;
@@ -62,11 +68,15 @@ const HISTORY = 256;
 
 const C_PAPER: Vec3 = [245 / 255, 242 / 255, 246 / 255];
 const C_RAIL: Vec3 = [220 / 255, 206 / 255, 220 / 255];
+const C_WATER: Vec3 = [214 / 255, 222 / 255, 232 / 255];
 
 const easeOpen = cubicBezier(0.25, 1, 0.5, 1);
 const easeClose = cubicBezier(0.45, 0, 0.12, 1);
 const easeRoll = cubicBezier(0.86, 0, 0.07, 1);
-const easeStep = cubicBezier(0.45, 0, 0.12, 1);
+const easeStep = cubicBezier(0.3, 0, 0.12, 1);
+/** Spring stiffness while dragging, and for the glide after letting go (lower = longer, softer). */
+const DRAG_STIFFNESS = 70;
+const GLIDE_STIFFNESS = 26;
 const easeSoak = cubicBezier(0.22, 0.24, 0.6, 0.84);
 
 const now = () => performance.now() / 1000;
@@ -96,7 +106,7 @@ export class RingEngine {
   private p = 0;
   private v = 0;
   private target = 0;
-  private stiffness = 140;
+  private stiffness = GLIDE_STIFFNESS;
   private stepTween: Tween | null = null;
   private wheelSnap: ReturnType<typeof setTimeout> | null = null;
   private prevArcVel = 0;
@@ -108,9 +118,9 @@ export class RingEngine {
   private head = 0;
 
   // camera
-  private pitch = 0;
+  private pitch = BASE_PITCH;
   private pitchV = 0;
-  private pitchTarget = 0;
+  private pitchTarget = BASE_PITCH;
   private viewProj: Mat4 = new Float32Array(16);
   private view: Mat4 = new Float32Array(16);
   private eye: Vec3 = [0, 0, 0];
@@ -214,7 +224,7 @@ export class RingEngine {
     const from = this.p;
     const to = Math.round(this.stepTween ? this.stepTween.to : this.target) + dir;
     this.stepTween = new Tween();
-    this.stepTween.set(from, to, t, this.reduced ? 0.35 : 1.5, easeStep);
+    this.stepTween.set(from, to, t, this.reduced ? 0.35 : 1.25, easeStep);
     this.target = to;
   }
 
@@ -226,17 +236,17 @@ export class RingEngine {
     const to = cur + Math.round(delta);
     const t = now();
     this.stepTween = new Tween();
-    this.stepTween.set(this.p, to, t, this.reduced ? 0.35 : 1.5, easeStep);
+    this.stepTween.set(this.p, to, t, this.reduced ? 0.35 : 1.25 + Math.min(0.6, Math.abs(to - this.p) * 0.08), easeStep);
     this.target = to;
   }
 
   tilt(deltaDeg: number) {
     if (this.mode !== 'ring') return;
-    this.pitchTarget = clamp(this.pitchTarget + deltaDeg, 0, MAX_PITCH);
+    this.pitchTarget = clamp(this.pitchTarget + deltaDeg, BASE_PITCH, MAX_PITCH);
   }
 
   frontView() {
-    this.pitchTarget = 0;
+    this.pitchTarget = BASE_PITCH;
   }
 
   openFront() {
@@ -368,7 +378,8 @@ export class RingEngine {
     this.printProg = this.compile(PRINT_VERT, PRINT_FRAG);
     this.dotProg = this.compile(DOT_VERT, DOT_FRAG);
     for (const name of ['uViewProj', 'uEye', 'uR', 'uK', 'uRailY', 'uSRel', 'uW', 'uH', 'uScale', 'uOffset', 'uRoll', 'uSway', 'uFlare',
-      'uFogNear', 'uFogFar', 'uFogMax', 'uTexA', 'uTexB', 'uCropA', 'uCropB', 'uSoak', 'uOrigin', 'uAspect', 'uBorder', 'uPaper']) {
+      'uFogNear', 'uFogFar', 'uFogMax', 'uTexA', 'uTexB', 'uCropA', 'uCropB', 'uSoak', 'uOrigin', 'uAspect', 'uBorder', 'uPaper',
+      'uMirror', 'uFloor', 'uTime', 'uReflect', 'uWater']) {
       this.u[name] = gl.getUniformLocation(this.printProg, name);
     }
     for (const name of ['uViewProj', 'uEye', 'uFogNear', 'uFogFar', 'uFogMax', 'uColor']) {
@@ -713,7 +724,7 @@ export class RingEngine {
     this.openTween.set(0, 1, t, this.reduced ? 0.5 : 2.4, easeOpen);
     this.stepTween = null;
     this.target = Math.round(this.p);
-    this.pitchTarget = 0;
+    this.pitchTarget = BASE_PITCH;
     const ranks = this.rankByDistance(i);
     ranks.forEach((j, rank) => {
       if (j === i) return;
@@ -812,12 +823,12 @@ export class RingEngine {
       if (pt.axis === 'x') { pt.target0 = this.p; this.target = this.p; }
     }
     if (pt.axis === 'x') {
-      this.stiffness = 140;
+      this.stiffness = DRAG_STIFFNESS;
       this.target = pt.target0 - dx / this.pxPerIndex();
       pt.samples.push([now(), this.target]);
       if (pt.samples.length > 8) pt.samples.shift();
     } else if (pt.axis === 'y') {
-      this.pitchTarget = clamp(pt.pitch0 + dy * 0.32, 0, MAX_PITCH);
+      this.pitchTarget = clamp(pt.pitch0 + dy * 0.32, BASE_PITCH, MAX_PITCH);
     }
   };
 
@@ -829,7 +840,9 @@ export class RingEngine {
       const s = pt.samples;
       const a = s[0], b = s[s.length - 1];
       const vel = b[0] - a[0] > 0.005 ? (b[1] - a[1]) / (b[0] - a[0]) : 0;
-      this.target = Math.round(this.target + clamp(vel, -12, 12) * 0.3);
+      // throw: glide on a soft spring to the nearest print along the flick
+      this.stiffness = GLIDE_STIFFNESS;
+      this.target = Math.round(this.target + clamp(vel, -10, 10) * 0.42);
     } else if (!pt.axis && now() - pt.t0 < 0.5) {
       this.tap(e.clientX, e.clientY);
     }
@@ -846,12 +859,12 @@ export class RingEngine {
     e.preventDefault();
     const delta = horizontal ? e.deltaX : e.deltaY;
     this.stepTween = null;
-    this.stiffness = 30;
+    this.stiffness = 22;
     this.target += delta / this.pxPerIndex();
     if (this.wheelSnap) clearTimeout(this.wheelSnap);
     this.wheelSnap = setTimeout(() => {
       this.target = Math.round(this.target);
-      this.stiffness = 60;
+      this.stiffness = GLIDE_STIFFNESS;
     }, 160);
   };
 
@@ -1029,7 +1042,7 @@ export class RingEngine {
     const portrait = aspect < 0.85;
     const visibleWidth = portrait ? 1.9 * this.avgPitch : Math.min(2 * this.radius * 0.9, 6 * this.avgPitch);
     const shortScreen = this.height <= 520;
-    const dLevel = Math.max(visibleWidth / 2 / tanH, (shortScreen ? 0.7 : 0.9) * H / tanV);
+    const dLevel = Math.max(visibleWidth / 2 / tanH, (shortScreen ? 1.15 : 1.45) * H / tanV);
     const dTop = ((this.radius + 0.9) / Math.min(tanV, tanH)) * 1.05;
     return { aspect, tanV, tanH, portrait, visibleWidth, dLevel, dTop };
   }
@@ -1052,7 +1065,9 @@ export class RingEngine {
     const ft = pitchDeg / MAX_PITCH;
     const ph = (pitchDeg * Math.PI) / 180;
     const dist = lerp(f.dLevel, f.dTop, ft * ft * (3 - 2 * ft));
-    const target: Vec3 = [0, -0.5 * H, lerp(this.radius, 0, Math.sin(ph))];
+    // in the ring, aim so the print tops land just under the heading; the water fills the frame below
+    const ringY = -PRINT_TOP_NDC * dist * f.tanV;
+    const target: Vec3 = [0, lerp(-0.5 * H, ringY, (1 - o) * (1 - ft)), lerp(this.radius, 0, Math.sin(ph))];
     const eye: Vec3 = [target[0], target[1] + dist * Math.sin(ph), target[2] + dist * Math.cos(ph)];
     this.eye = eye;
     const proj = perspective(FOV, f.aspect, 0.1, 200);
@@ -1067,7 +1082,7 @@ export class RingEngine {
     const rect = this.host.getBoundingClientRect();
     this.width = Math.max(1, rect.width);
     this.height = Math.max(1, rect.height);
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     this.canvas.width = Math.round(this.width * this.dpr);
     this.canvas.height = Math.round(this.height * this.dpr);
   }
@@ -1104,9 +1119,11 @@ export class RingEngine {
       const prev = this.p;
       this.p = this.stepTween.value(t);
       this.v = (this.p - prev) / dt;
-      if (this.stepTween.done(t)) { this.stepTween = null; this.v = 0; this.stiffness = 140; }
+      if (this.stepTween.done(t)) { this.stepTween = null; this.v = 0; this.stiffness = GLIDE_STIFFNESS; }
     } else {
-      [this.p, this.v] = springStep(this.p, this.v, this.target, this.stiffness, dt);
+      // fixed small substeps keep the spring smooth even when a frame runs long
+      const n = Math.ceil(dt / (1 / 240));
+      for (let k = 0; k < n; k++) [this.p, this.v] = springStep(this.p, this.v, this.target, this.stiffness, dt / n);
     }
     this.updateFront();
 
@@ -1128,7 +1145,9 @@ export class RingEngine {
     this.history[this.head] = clamp(arcVel, -8, 8) * motion;
 
     // camera tilt
-    [this.pitch, this.pitchV] = springStep(this.pitch, this.pitchV, this.pitchTarget, 40, dt);
+    for (let k = 0, n = Math.ceil(dt / (1 / 240)); k < n; k++) {
+      [this.pitch, this.pitchV] = springStep(this.pitch, this.pitchV, this.pitchTarget, 30, dt / n);
+    }
 
     // open / close state
     if (this.mode === 'opening' && this.openTween.done(t)) this.mode = 'open';
@@ -1181,6 +1200,46 @@ export class RingEngine {
     gl.uniform1i(u.uTexA, 0);
     gl.uniform1i(u.uTexB, 1);
 
+    const reflect = 0.62 * (1 - cam.o);
+    gl.uniform1f(u.uTime, this.reduced ? 0 : t % 1000);
+    gl.uniform1f(u.uFloor, this.floorY());
+    gl.uniform3fv(u.uWater, C_WATER);
+    gl.uniform1f(u.uReflect, reflect);
+    // reflections first, then the prints standing above them
+    if (reflect > 0.01) {
+      gl.uniform1f(u.uMirror, 1);
+      this.drawPrints(t);
+    }
+    gl.uniform1f(u.uMirror, 0);
+    this.drawPrints(t);
+
+    // rail dots: the hall has no rail, it only shows while a print is opened
+    if (cam.o < 0.02) {
+      gl.bindVertexArray(null);
+      this.positionOverlay(t);
+      return;
+    }
+    this.buildDots(t);
+    gl.useProgram(this.dotProg);
+    gl.bindVertexArray(this.dotVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.dotBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.dotData);
+    gl.uniformMatrix4fv(this.du.uViewProj, false, this.viewProj);
+    gl.uniform3fv(this.du.uEye, this.eye);
+    gl.uniform1f(this.du.uFogNear, fogNear);
+    gl.uniform1f(this.du.uFogFar, fogFar);
+    gl.uniform1f(this.du.uFogMax, fogMax);
+    gl.uniform3fv(this.du.uColor, C_RAIL);
+    gl.drawArrays(gl.TRIANGLES, 0, DOTS * DOT_SIDES * 3);
+    gl.bindVertexArray(null);
+
+    this.positionOverlay(t);
+
+  }
+
+  private drawPrints(t: number) {
+    const gl = this.gl;
+    const u = this.u;
     for (let i = 0; i < this.prints.length; i++) {
       const st = this.state(i, t);
       const pr = st.pr;
@@ -1218,24 +1277,11 @@ export class RingEngine {
       gl.bindTexture(gl.TEXTURE_2D, b?.tex ?? null);
       gl.drawElements(gl.TRIANGLES, this.gridCount, gl.UNSIGNED_SHORT, 0);
     }
+  }
 
-    // rail dots
-    this.buildDots(t);
-    gl.useProgram(this.dotProg);
-    gl.bindVertexArray(this.dotVao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.dotBuf);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.dotData);
-    gl.uniformMatrix4fv(this.du.uViewProj, false, this.viewProj);
-    gl.uniform3fv(this.du.uEye, this.eye);
-    gl.uniform1f(this.du.uFogNear, fogNear);
-    gl.uniform1f(this.du.uFogFar, fogFar);
-    gl.uniform1f(this.du.uFogMax, fogMax);
-    gl.uniform3fv(this.du.uColor, C_RAIL);
-    gl.drawArrays(gl.TRIANGLES, 0, DOTS * DOT_SIDES * 3);
-    gl.bindVertexArray(null);
-
-    this.positionOverlay(t);
-
+  /** The water surface, just under the print hems while the ring is closed. */
+  private floorY() {
+    return -H - FLOOR_GAP;
   }
 
   private buildDots(t: number) {
@@ -1279,6 +1325,17 @@ export class RingEngine {
     }
   }
 
+  /** The waterline, as CSS variables on the host, so the floor behind the canvas lines up. */
+  private positionHall(o: number) {
+    const host = this.host;
+    const floor = this.floorY();
+    const back = project(this.viewProj, [0, floor, -this.radius], this.width, this.height);
+    const front = project(this.viewProj, [0, floor, this.radius], this.width, this.height);
+    if (back) host.style.setProperty('--horizon', `${Math.round(back.y)}px`);
+    if (front) host.style.setProperty('--waterline', `${Math.round(front.y)}px`);
+    host.style.setProperty('--water-o', (1 - o).toFixed(3));
+  }
+
   private positionOverlay(t: number) {
     const o = this.openTween.value(t);
     const { marker, thumbs } = this.overlay;
@@ -1290,6 +1347,7 @@ export class RingEngine {
         marker.style.opacity = String(clamp(1 - o * 3, 0, 1));
       }
     }
+    this.positionHall(o);
     if (thumbs && this.selected >= 0) {
       const st = this.state(this.selected, t);
       const bl = project(this.viewProj, this.pointOn(st, 0, 1), this.width, this.height);
@@ -1299,6 +1357,7 @@ export class RingEngine {
 }
 
 // ---------- helpers ----------
+
 
 function crop(texAspect: number, printAspect: number): [number, number] {
   return texAspect > printAspect ? [printAspect / texAspect, 1] : [1, texAspect / printAspect];

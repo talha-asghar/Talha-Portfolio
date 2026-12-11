@@ -21,10 +21,14 @@ uniform float uFlare;   // outward flare from spin
 uniform float uFogNear;
 uniform float uFogFar;
 uniform float uFogMax;
+uniform float uMirror;  // 1 = draw the reflection in the water floor
+uniform float uFloor;   // y of the water surface
+uniform float uTime;
 
 out vec2 vUV;
 out float vFog;
 out float vShade;
+out float vBelow;       // reflection only: depth below the waterline, in print heights
 
 void railFrame(float s, out vec3 P, out vec3 T, out vec3 N) {
   if (uK < 1e-4) {
@@ -73,6 +77,15 @@ void main() {
   pos.y = uRailY + y + lift;
   pos += uOffset;
 
+  // Mirror Hall: flip about the water surface, with a slow swell rippling the reflection sideways.
+  vBelow = 0.0;
+  if (uMirror > 0.5) {
+    float above = max(pos.y - uFloor, 0.0);
+    vBelow = above / max(h, 1e-3);
+    pos.y = 2.0 * uFloor - pos.y;
+    pos.x += sin(vBelow * 4.0 - uTime * 0.6 + pos.z * 1.3) * 0.008 * vBelow;
+  }
+
   vec3 toEye = normalize(uEye - pos);
   shade *= 0.93 + 0.07 * abs(dot(N, toEye));
   shade *= 1.0 - 0.06 * hang * clamp(abs(uSway) * 2.0, 0.0, 1.0);
@@ -90,6 +103,7 @@ precision highp float;
 in vec2 vUV;
 in float vFog;
 in float vShade;
+in float vBelow;
 
 uniform sampler2D uTexA;
 uniform sampler2D uTexB;
@@ -100,6 +114,10 @@ uniform vec2 uOrigin;    // where the soak starts, in print uv
 uniform float uAspect;   // print width / height
 uniform float uBorder;   // paper border, as a fraction of the print height
 uniform vec3 uPaper;
+uniform float uMirror;
+uniform float uReflect;  // reflection strength, 0 while a print is open
+uniform float uTime;
+uniform vec3 uWater;
 
 out vec4 outColor;
 
@@ -115,6 +133,15 @@ float noise(vec2 p) {
 
 void main() {
   vec2 uv = vUV;
+  if (uMirror > 0.5) {
+    // slow, soft swells that grow with depth below the waterline
+    float amp = 0.0025 + 0.011 * vBelow;
+    float t = uTime;
+    uv.x += (sin(uv.y * 9.0 - t * 0.9 + sin(uv.x * 2.3 + t * 0.35) * 1.4) * 0.65
+           + sin(uv.y * 4.1 + uv.x * 1.7 - t * 0.55) * 0.35) * amp;
+    uv.y += sin(uv.x * 5.0 + uv.y * 3.0 + t * 0.7) * amp * 0.35;
+    uv = clamp(uv, 0.0, 1.0);
+  }
   vec2 b = vec2(uBorder / uAspect, uBorder);
   float bottom = uBorder * 2.4;
   bool inBorder = uBorder > 0.0 && (uv.x < b.x || uv.x > 1.0 - b.x || uv.y < b.y || uv.y > 1.0 - bottom);
@@ -123,6 +150,16 @@ void main() {
   vec3 col;
   if (inBorder) {
     col = uPaper;
+  } else if (uMirror > 0.5) {
+    float r = 0.003 + 0.022 * vBelow;
+    vec2 c0 = cover(iuv, uCropA);
+    col = texture(uTexA, c0).rgb * 0.28;
+    col += texture(uTexA, c0 + vec2(0.0, r)).rgb * 0.18;
+    col += texture(uTexA, c0 - vec2(0.0, r)).rgb * 0.18;
+    col += texture(uTexA, c0 + vec2(r * 0.6, r * 0.5)).rgb * 0.09;
+    col += texture(uTexA, c0 - vec2(r * 0.6, r * 0.5)).rgb * 0.09;
+    col += texture(uTexA, c0 + vec2(-r * 0.6, r * 0.5)).rgb * 0.09;
+    col += texture(uTexA, c0 + vec2(r * 0.6, -r * 0.5)).rgb * 0.09;
   } else {
     vec3 a = texture(uTexA, cover(iuv, uCropA)).rgb;
     col = a;
@@ -151,7 +188,18 @@ void main() {
   }
 
   col *= vShade;
-  if (!gl_FrontFacing) col = mix(uPaper * 0.94, col, 0.12);
+  // the mirrored geometry has its winding flipped
+  bool facing = uMirror > 0.5 ? !gl_FrontFacing : gl_FrontFacing;
+  if (!facing) col = mix(uPaper * 0.94, col, 0.12);
+
+  if (uMirror > 0.5) {
+    // still water: the reflection takes on the water's tint and fades smoothly with depth
+    col = mix(col, uWater, 0.18 + 0.42 * vBelow);
+    float a = uReflect * pow(1.0 - smoothstep(0.0, 0.9, vBelow), 1.4) * (1.0 - vFog);
+    outColor = vec4(col * a, a);
+    return;
+  }
+
   // premultiplied alpha: far prints fade into the page behind the canvas
   outColor = vec4(col * (1.0 - vFog), 1.0 - vFog);
 }
