@@ -68,10 +68,6 @@ function ParallaxColumn({ mx, my, depth, children, className }: { mx: MotionValu
 function TileWall({ mx, my }: { mx: MotionValue<number>; my: MotionValue<number> }) {
   const rotateY = useTransform(mx, (v) => v * 9);
   const rotateX = useTransform(my, (v) => v * -7);
-  const chipX = useTransform(mx, (v) => v * -46);
-  const chipY = useTransform(my, (v) => v * -34);
-  const chip2X = useTransform(mx, (v) => v * 64);
-  const chip2Y = useTransform(my, (v) => v * 40);
   return (
     <div className="relative h-full [perspective:1400px]">
       <motion.div style={{ rotateX, rotateY }} className="relative h-full [transform-style:preserve-3d]">
@@ -86,15 +82,6 @@ function TileWall({ mx, my }: { mx: MotionValue<number>; my: MotionValue<number>
             </ParallaxColumn>
           ))}
         </div>
-        {/* floating chips sit in front of the wall and travel the furthest */}
-        <motion.div style={{ x: chipX, y: chipY, translateZ: 80 }} className="pointer-events-none absolute -left-3 top-[18%] hidden rounded-2xl bg-white px-4 py-3 shadow-glass-hover sm:block">
-          <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">Shipping</span>
-          <span className="mt-0.5 block font-display text-lg font-bold tracking-[-0.02em] text-ink">Web · Mobile · AI</span>
-        </motion.div>
-        <motion.div style={{ x: chip2X, y: chip2Y, translateZ: 120 }} className="pointer-events-none absolute -right-2 bottom-[16%] hidden items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-white shadow-glow sm:flex">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
-          <span className="text-xs font-semibold">Available for work</span>
-        </motion.div>
       </motion.div>
     </div>
   );
@@ -119,9 +106,9 @@ function HeroCopy() {
       </motion.p>
 
       <motion.div custom={3} variants={rise} initial="initial" animate="animate" className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-5">
-        <div className="flex items-center">
+        <div className="flex items-center gap-3">
           <VenomButton href="#contact" className="!px-7 !py-4">Hire me</VenomButton>
-          <a href={RESUME} download="Talha_Asghar_FullStack_resume.pdf" className="icon-btn-dark -ml-1 h-[52px] w-[52px]" aria-label="Download resume" title="Download resume">
+          <a href={RESUME} download="Talha_Asghar_FullStack_resume.pdf" className="icon-btn-dark h-[52px] w-[52px]" aria-label="Download resume" title="Download resume">
             <Download className="h-4 w-4" />
           </a>
         </div>

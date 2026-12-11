@@ -64,8 +64,8 @@ export default function Navbar() {
       </div>
 
       {/* main bar */}
-      <div className={`mx-auto flex max-w-[1400px] items-center justify-between gap-3 rounded-2xl bg-white/95 py-2.5 pl-4 pr-2.5 backdrop-blur-xl transition-all duration-500 sm:rounded-[1.4rem] sm:pl-6 ${
-        scrolled ? 'mt-3 shadow-glass-hover' : 'mt-3 shadow-glass lg:mt-0'
+      <div className={`mx-auto flex max-w-[1400px] items-center justify-between gap-3 glass-nav rounded-2xl py-2.5 pl-4 pr-2.5 transition-all duration-500 sm:rounded-[1.4rem] sm:pl-6 ${
+        scrolled ? 'mt-3 is-scrolled' : 'mt-3 lg:mt-0'
       }`}>
         <a href="/#hero" className="flex min-w-0 flex-col leading-none">
           <span className="font-display text-lg font-black tracking-[-0.03em] text-ink sm:text-[1.35rem]">TALHA ASGHAR</span>

@@ -176,6 +176,20 @@
 }
 
 
+/* ---------- Glass navbar: frosted, borderless ---------- */
+.glass-nav {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.34));
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: none;
+  /* a soft top highlight stands in for a border */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 10px 30px -18px rgba(17, 17, 17, 0.18);
+}
+.glass-nav.is-scrolled {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.46));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 16px 40px -20px rgba(17, 17, 17, 0.25);
+}
+
 /* ---------- Glass (gallery heading) ---------- */
 .glass-gradient-text {
   background: linear-gradient(100deg, #ef5a3c 0%, #c14bd0 45%, #4f8ff0 100%);
