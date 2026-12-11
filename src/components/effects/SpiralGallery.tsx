@@ -96,6 +96,7 @@ export default function SpiralGallery() {
   const rise = Math.max(0, (n * geo.stepY) / 2 - 80);
   const rotateY = useTransform(p, (v) => 40 - v * turn);
   const y = useTransform(p, (v) => rise - v * 2 * rise);
+  const titleScale = useTransform(p, [0, 0.5, 1], [0.92, 1, 0.92]);
 
   if (!n) return null;
 
@@ -145,6 +146,14 @@ export default function SpiralGallery() {
         </motion.div>
         </div>
 
+        {/* a small glass orb over the spiral's axis: real backdrop blur, so the frames turning behind it are frosted.
+            It lives outside the 3D scene on purpose: a backdrop filter inside preserve-3d is too heavy to composite. */}
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center" aria-hidden>
+          <motion.div style={{ scale: titleScale }} className="glass-orb relative flex h-28 w-28 flex-col items-center justify-center rounded-full sm:h-36 sm:w-36">
+            <span className="relative font-display text-4xl font-bold leading-none tracking-[-0.05em] text-ink sm:text-5xl">{String(n).padStart(2, '0')}</span>
+            <em className="glass-gradient-text relative mt-0.5 text-lg sm:text-xl">frames</em>
+          </motion.div>
+        </div>
 
       </div>
       </div>
