@@ -20,8 +20,8 @@ function videoOf(p: Project): { title: string; poster: string; clip: string } | 
 const PICKS: [RegExp, RegExp][] = [
   [/automation/i, /healthcare|unitbers/i],
   [/\bai\b|rag/i, /synapse|ai studio/i],
-  [/web/i, /novu|maison|savarra/i],
-  [/mobile/i, /blendy|emberleaf|tidewell/i],
+  [/web/i, /homevista|krung|mossline|novu|maison|savarra/i],
+  [/mobile/i, /blendy|dream cafe|tidewell/i],
 ];
 
 const ICONS: Record<string, LucideIcon> = {

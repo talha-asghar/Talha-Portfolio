@@ -24,7 +24,7 @@
     "live_url": "https://homevista-mfn6.vercel.app/",
     "code_url": "",
     "sort_order": 0,
-    "video_url": "",
+    "video_url": "/assets/videos/homevista.mp4",
     "year": "2026",
     "role": "Full-Stack & 3D"
   },
@@ -78,14 +78,14 @@
   {
     "id": "dream-cafe",
     "title": "Dream Cafe",
-    "description": "Full-stack fast-food web storefront crafted with scroll-triggered food assembly animations, tactile audio effects, and an admin dashboard to manage menu items, pricing, and promotional offers effortlessly.",
+    "description": "Full-stack fast-food web storefront with scroll-triggered burger assembly animations, bold kinetic typography, claimable deal coupons, tactile audio effects, and an admin dashboard to manage menu items, pricing, and promotional offers effortlessly.",
     "tech_stack": [
       "React",
       "Motion",
       "Interactive 3D"
     ],
     "images": [],
-    "video_url": "",
+    "video_url": "/assets/videos/dream-cafe.mp4",
     "videos": [],
     "category": "Storefront & Admin",
     "year": "2026",
@@ -93,6 +93,46 @@
     "live_url": "",
     "code_url": "",
     "sort_order": 3
+  },
+  {
+    "id": "krung-travel",
+    "title": "Krung Travel",
+    "description": "Bangkok stays and travel booking platform (Phraya Haven) featuring curated riverside villas and suites, neighbourhood filters, an interactive price-pin stay map, and a detailed booking flow with date selection, guest count, live price breakdown, amenities, and reviews.",
+    "tech_stack": [
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Google AI Studio"
+    ],
+    "images": [],
+    "video_url": "/assets/videos/krung-travel.mp4",
+    "videos": [],
+    "category": "Travel & Booking",
+    "year": "2026",
+    "role": "Front-End & UI Design",
+    "live_url": "",
+    "code_url": "",
+    "sort_order": 4
+  },
+  {
+    "id": "mossline",
+    "title": "Mossline",
+    "description": "Climate-tech platform for measuring the living planet, turning field sensors, atmospheric flux towers, and satellite data into verifiable ecosystem metrics, with immersive 3D nature visuals, live carbon-balance widgets, and solution pages for carbon, supply-chain, and biodiversity credits.",
+    "tech_stack": [
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Google AI Studio"
+    ],
+    "images": [],
+    "video_url": "/assets/videos/mossline.mp4",
+    "videos": [],
+    "category": "Climate Tech",
+    "year": "2026",
+    "role": "Front-End & UI Design",
+    "live_url": "",
+    "code_url": "",
+    "sort_order": 5
   },
   {
     "id": "proj-1",
@@ -115,7 +155,7 @@
     "category": "Enterprise SaaS",
     "live_url": "https://github.com/talha-54-ism",
     "code_url": "https://github.com/talha-54-ism",
-    "sort_order": 4,
+    "sort_order": 6,
     "video_url": "/assets/videos/caremonex-etriage.mp4",
     "year": "2025",
     "role": "Full-Stack Developer"
@@ -138,7 +178,7 @@
     "category": "AI E-Commerce",
     "live_url": "https://github.com/talha-54-ism",
     "code_url": "https://github.com/talha-54-ism",
-    "sort_order": 5,
+    "sort_order": 7,
     "year": "2024",
     "role": "Full-Stack & ML"
   },
@@ -152,7 +192,7 @@
     "category": "AI Product",
     "live_url": "",
     "code_url": "",
-    "sort_order": 6,
+    "sort_order": 8,
     "videos": [
       "/assets/videos/synapsex-demo.mp4"
     ],
@@ -175,7 +215,7 @@
     "category": "3D Home Design",
     "live_url": "",
     "code_url": "",
-    "sort_order": 7,
+    "sort_order": 9,
     "year": "2026",
     "role": "Front-End & UI Design"
   },
@@ -195,7 +235,7 @@
     "category": "High Fashion",
     "live_url": "",
     "code_url": "",
-    "sort_order": 8,
+    "sort_order": 10,
     "year": "2026",
     "role": "Front-End & UI Design"
   },
@@ -215,7 +255,7 @@
     "category": "Luxury Lifestyle",
     "live_url": "",
     "code_url": "",
-    "sort_order": 9,
+    "sort_order": 11,
     "year": "2026",
     "role": "Front-End & UI Design"
   },
@@ -235,7 +275,7 @@
     "category": "Investment Website",
     "live_url": "",
     "code_url": "",
-    "sort_order": 10,
+    "sort_order": 12,
     "year": "2026",
     "role": "Front-End & UI Design"
   },
@@ -255,27 +295,7 @@
     "category": "Brand Landing Page",
     "live_url": "",
     "code_url": "",
-    "sort_order": 11,
-    "year": "2026",
-    "role": "Front-End & UI Design"
-  },
-  {
-    "id": "emberleaf",
-    "title": "Emberleaf",
-    "description": "Atmospheric digital showcase highlighting rich visual framing, smooth scroll-driven motion, and responsive polish tailored to tell a cohesive brand story.",
-    "tech_stack": [
-      "React",
-      "TypeScript",
-      "Tailwind CSS",
-      "Google AI Studio"
-    ],
-    "images": [],
-    "video_url": "/assets/videos/emberleaf.mp4",
-    "videos": [],
-    "category": "Brand Website",
-    "live_url": "",
-    "code_url": "",
-    "sort_order": 12,
+    "sort_order": 13,
     "year": "2026",
     "role": "Front-End & UI Design"
   },
@@ -295,7 +315,7 @@
     "category": "Brand Website",
     "live_url": "",
     "code_url": "",
-    "sort_order": 13,
+    "sort_order": 14,
     "year": "2026",
     "role": "Front-End & UI Design"
   },
@@ -315,7 +335,7 @@
     "category": "AI Concept",
     "live_url": "",
     "code_url": "",
-    "sort_order": 14,
+    "sort_order": 15,
     "year": "2026",
     "role": "Front-End & UI Design"
   },
@@ -336,7 +356,7 @@
     "category": "Portfolio",
     "live_url": "",
     "code_url": "https://github.com/talha-asghar/Talha-Portfolio",
-    "sort_order": 15,
+    "sort_order": 16,
     "videos": [
       "/assets/videos/portfolio-3.mp4"
     ],
