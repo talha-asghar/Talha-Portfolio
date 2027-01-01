@@ -7,6 +7,7 @@ import { RingEngine, type RingItem, type RingMedia } from '../ring/RingEngine';
 import PreviewMedia from '../PreviewMedia';
 import type { Project } from '../../types';
 import { SectionLabel, SECTION_TITLE } from '../Section';
+import { ReelButton } from '../reel/ReelContext';
 
 const MAX_MEDIA = 4;
 const revealEase = [0.22, 1, 0.36, 1] as const;
@@ -288,6 +289,7 @@ export default function Projects() {
           {openIndex === null && (
             <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
               className="absolute right-4 top-24 z-10 flex gap-2 md:right-10 md:top-28">
+              <ReelButton className="btn-glass hidden !px-4 !py-2 text-[11px] uppercase tracking-[0.16em] sm:inline-flex" />
               <button
                 onClick={() => {
                   if (tilted) engine()?.frontView(); else engine()?.tilt(84);

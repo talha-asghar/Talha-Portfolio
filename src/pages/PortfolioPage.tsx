@@ -7,6 +7,7 @@ import Skills from '../components/sections/Skills';
 import Projects from '../components/sections/Projects';
 import Contact from '../components/sections/Contact';
 import SpiralGallery from '../components/effects/SpiralGallery';
+import ArchGallery, { useLargeScreen } from '../components/effects/ArchGallery';
 import { usePortfolio } from '../context/PortfolioContext';
 import { Loader2 } from 'lucide-react';
 import { useEffect } from 'react';
@@ -15,6 +16,7 @@ import { useLocation } from 'react-router-dom';
 export default function PortfolioPage() {
   const { loading } = usePortfolio();
   const location = useLocation();
+  const large = useLargeScreen();
 
   // Scroll to the section named in the URL hash, e.g. when coming back from a project page.
   useEffect(() => {
@@ -40,7 +42,7 @@ export default function PortfolioPage() {
             <Skills />
             <Services />
             <Projects />
-            <SpiralGallery />
+            {large ? <ArchGallery /> : <SpiralGallery />}
             <Contact />
           </>
         )}

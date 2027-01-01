@@ -8,6 +8,8 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "reel": "node scripts/reel-render.mjs",
+    "reel:song": "node scripts/reel-render.mjs --song",
     "typecheck": "tsc --noEmit -p tsconfig.app.json"
   },
   "dependencies": {

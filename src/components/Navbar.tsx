@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
+import { FoldModeButton } from './fold/FoldMode';
 import { ArrowRight, Download, Lock, Mail, Menu, Phone, X, ArrowUpRight } from 'lucide-react';
 
 const LINKS = [
@@ -68,17 +69,17 @@ export default function Navbar() {
         scrolled ? 'mt-3 is-scrolled' : 'mt-3 lg:mt-0'
       }`}>
         <a href="/#hero" className="flex min-w-0 flex-col leading-none">
-          <span className="font-display text-lg font-black tracking-[-0.03em] text-ink sm:text-[1.35rem]">TALHA ASGHAR</span>
-          <span className="mt-1 hidden font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-muted sm:block">Full-stack & AI developer</span>
+          <span className="whitespace-nowrap font-display text-lg font-black tracking-[-0.03em] text-ink sm:text-[1.35rem]">TALHA ASGHAR</span>
+          <span className="mt-1 hidden whitespace-nowrap font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-muted sm:block">Full-stack & AI developer</span>
         </a>
 
         <nav className="hidden items-center lg:flex" aria-label="Primary">
           <a href="/#projects" className="flex items-center gap-2.5 px-4 py-2 text-[15px] font-medium text-ink">
             Projects <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ink text-white"><ArrowRight className="h-3.5 w-3.5" /></span>
           </a>
-          <span className="mx-3 h-7 w-px bg-line" />
+          <span className="mx-1 h-7 w-px xl:mx-3 bg-line" />
           {LINKS.filter((l) => l.label !== 'Projects').map((l) => (
-            <a key={l.href} href={l.href} className="rounded-full px-4 py-2 text-[15px] font-medium text-ink-soft transition-colors hover:text-ink">
+            <a key={l.href} href={l.href} className="rounded-full px-2.5 py-2 text-[15px] xl:px-4 font-medium text-ink-soft transition-colors hover:text-ink">
               {l.label}
             </a>
           ))}
@@ -88,7 +89,8 @@ export default function Navbar() {
           <button onClick={() => setOpen(true)} className="flex items-center gap-2.5 rounded-full px-3 py-2 text-[15px] font-medium text-ink hover:bg-ink/5 lg:hidden" aria-label="Open menu" aria-expanded={open}>
             <Menu className="h-5 w-5" /> <span className="hidden sm:inline">Menu</span>
           </button>
-          <a href="/#contact" className="btn-primary hidden !py-3 sm:inline-flex">Hire me</a>
+          <FoldModeButton />
+          <a href="/#contact" className="btn-primary hidden whitespace-nowrap !py-3 sm:inline-flex">Hire me</a>
           <a href={RESUME} download="Talha_Asghar_FullStack_resume.pdf" className="icon-btn-dark !h-10 !w-10 sm:!h-12 sm:!w-12" aria-label="Download resume" title="Download resume">
             <Download className="h-4 w-4" />
           </a>

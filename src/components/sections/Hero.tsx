@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'framer-motion';
 import { ArrowRight, Download } from 'lucide-react';
 import VenomButton from '../effects/VenomButton';
+import { ReelButton } from '../reel/ReelContext';
 import LiquidImage from '../effects/LiquidImage';
 
 const PROFILE = '/assets/images/profile/IMG_20230617_112838_124751.jpg';
@@ -111,6 +112,7 @@ function HeroCopy() {
           <a href={RESUME} download="Talha_Asghar_FullStack_resume.pdf" className="icon-btn-dark h-[52px] w-[52px]" aria-label="Download resume" title="Download resume">
             <Download className="h-4 w-4" />
           </a>
+          <ReelButton className="btn-glass !px-5 !py-4 whitespace-nowrap" />
         </div>
         <a href="#projects" className="link-arrow">
           View projects <span className="dot"><ArrowRight className="h-4 w-4" /></span>
