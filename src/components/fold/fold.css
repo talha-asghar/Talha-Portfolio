@@ -1,4 +1,4 @@
-/* The newspaper edition (large screens). Everything is scoped under .fd. */
+/* The newspaper edition. Everything is scoped under .fd. */
 .fd {
   --fd-paper: #222426;
   --fd-ink: #e6e1d6;
@@ -34,7 +34,7 @@
 .fd-light { position: fixed; inset: 0; opacity: 0; pointer-events: none; background: radial-gradient(75% 85% at 46% 32%, transparent 20%, #000 100%); }
 
 /* below the status bar (40), above the page */
-.fd-web { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; visibility: hidden; pointer-events: none; z-index: 30; }
+.fd-web { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100dvh; visibility: hidden; pointer-events: none; z-index: 30; }
 .fd-stepper { position: fixed; left: 50%; bottom: 62px; z-index: 41; display: flex; transform: translateX(-50%); border: 2px solid #e6e1d6; background: #222426; color: #e6e1d6; }
 .fd-stepper button { display: flex; align-items: center; justify-content: center; min-width: 44px; height: 46px; }
 .fd-stepper button:nth-child(2) { flex-direction: column; min-width: 190px; background: #e6e1d6; color: #222426; font: 24px/1 'Instrument Serif', serif; }
@@ -148,6 +148,54 @@
 .fd-contents b { margin-left: auto; }
 .fd-contents a:hover span { text-decoration: underline; }
 @media (max-width: 1240px) { .fd-progress { display: none; } .fd-bar button { padding: 0 9px; } }
+
+/* ---- tablets and phones ---- */
+@media (max-width: 1023px) {
+  .fd-half { padding-inline: clamp(16px, 4vw, 32px); }
+  .fd-lower { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .fd-plates { overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * clamp(16px, 4vw, 32px)); padding-inline: clamp(16px, 4vw, 32px); }
+  .fd-plates::-webkit-scrollbar { display: none; }
+  .fd-plate { flex: 1 0 auto; min-height: 44px; }
+  .fd-plate:hover i { height: 22px; margin-top: 0; }
+  .fd-register { display: none; }
+  .fd-section { margin-top: 56px; gap: 20px; }
+
+  /* columns stand under each other, each opened by a rule */
+  .fd-cols { column-gap: 24px; row-gap: 24px; }
+  .fd-cols > *, .fd-cols > :first-child, .fd-cols > :last-child { padding: 18px 0 0; border: 0; border-top: 1px solid var(--fd-rule); }
+  .fd-row { margin-top: 24px; padding-top: 0; border: 0; }
+
+  .fd-bar { height: calc(50px + env(safe-area-inset-bottom)); padding: 0 0 env(safe-area-inset-bottom); }
+  .fd-bar > :first-child, .fd-bar .fd-wide { display: none; }
+  .fd-bar button { padding: 0 14px; border-right: 0; }
+  .fd-bar svg { width: 18px; height: 18px; flex: none; }
+  .fd-contents { left: 12px; right: 12px; bottom: calc(62px + env(safe-area-inset-bottom)); width: auto; max-width: 340px; }
+  .fd-contents a { min-height: 44px; }
+  .fd-stepper { bottom: calc(66px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 639px) {
+  .fd-masthead { grid-template-columns: 1fr; padding: 16px 0 14px; text-align: center; }
+  .fd-ear { display: none; }
+  .fd-name { font-size: 17vw; white-space: nowrap; }
+  .fd-dateline { grid-template-columns: 1fr auto; gap: 12px; font-size: 11px; }
+  .fd-dateline > b { display: none; }
+  .fd-section { flex-direction: column; align-items: start; gap: 12px; }
+  .fd-section h2 { font-size: 16vw; }
+  .fd-section p { text-align: left; font-size: 18px; }
+  .fd-stats { grid-template-columns: 1fr 1fr; }
+  .fd-stats > div, .fd-stats > :first-child { padding: 12px 14px 16px; }
+  .fd-stats > :nth-child(odd) { padding-left: 0; border-left: 0; }
+  .fd-stats > :nth-child(n + 3) { border-top: 1px solid var(--fd-rule); }
+  .fd-row p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+  .fd-bar button > span, .fd-bar button > svg:last-child:not(:first-child) { display: none; }
+  .fd-bar [aria-label='Contents'] > span { display: block; overflow: hidden; text-overflow: ellipsis; }
+  .fd-bar [aria-label='Contents'] > b { display: none; }
+  .fd-bar [aria-label='Contents'] { min-width: 0; padding-left: 16px; }
+}
+@media (max-width: 359px) {
+  .fd-bar button, .fd-bar .fd-exit { padding: 0 10px; }
+  .fd-bar [aria-label='Contents'] > span { display: none; }
+}
 
 @media print {
   .fd { --fd-paper: #fff; --fd-ink: #111; --fd-soft: #555; --fd-link: #111; background: #fff; }

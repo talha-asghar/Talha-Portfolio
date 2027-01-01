@@ -27,32 +27,32 @@ const ffmpeg = (...args) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...args
  */
 const SHOTS = {
   notebook: {
-    prepare: `section('#services', 0); await wait(1800)`,
-    drive: `section('#services', c < 1060 ? .2 : c < 2130 ? .42 : c < 3200 ? .64 : .86)`,
-    zoom: [1, 1.14],
+    prepare: `section('#services', 0); await wait(900); section('#services', .2); await wait(2400)`,
+    drive: `section('#services', c < 1250 ? .42 : .64)`,
+    zoom: [1, 1.08],
   },
   works: {
     prepare: `section('#projects', 0); await wait(3500); press('[aria-label="Next project"]'); press('[aria-label="Next project"]'); await wait(2000)`,
-    drive: `for (const beat of [0, 473, 947, 1420]) if (t >= beat) once(beat, () => press('[aria-label="Next project"]'))`,
-    zoom: [1, 1.14],
+    drive: `for (const beat of [0, 947]) if (t >= beat) once(beat, () => press('[aria-label="Next project"]'))`,
+    zoom: [1, 1.08],
   },
   newspaper: {
     prepare: `press('button[aria-label^="Read this site"]'); await wait(5000); [...document.querySelectorAll('.fd button')].find((b) => /DAY/.test(b.textContent))?.click(); await wait(5500);
       [...document.querySelectorAll('.fd button')].find((b) => /PRESS/.test(b.textContent)).click(); await wait(2500)`,
-    drive: `for (const beat of [0, 947, 1893]) if (t >= beat) once(beat, () => press('.fd [aria-label="Next page"]'))`,
+    drive: `window.y0 ??= scrollY; to(y0 + c * .24)`,
     zoom: [1, 1],
   },
   frames: {
     prepare: `section('#gallery', .3); await wait(2500)`,
     drive: `window.y0 ??= scrollY; to(y0 + c * .008)`,
-    zoom: [1.12, 1],
+    zoom: [1.08, 1],
   },
   'top-view': {
     prepare: `section('#projects', 0); await wait(4500)`,
     drive: `const look = (name) => once(name, () => [...document.querySelectorAll('#projects button')].find((b) => b.textContent.includes(name)).click());
-      look('Top view'); if (t >= 947) look('Front view');
-      for (const beat of [0, 473, 947, 1420]) if (t >= beat) once(beat, () => press('[aria-label="Next project"]'))`,
-    zoom: [1, 1.1],
+      look('Top view');
+      for (const beat of [300, 947, 1420]) if (t >= beat) once(beat, () => press('[aria-label="Next project"]'))`,
+    zoom: [1, 1.06],
   },
 };
 

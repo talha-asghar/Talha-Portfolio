@@ -38,7 +38,8 @@ export default function PortfolioReelModal({ onClose }: { onClose: () => void })
 
     // the film follows the song: large gaps are jumped, small ones are run in
     const v = filmRef.current;
-    if (!v || v.readyState < 1) return;
+    // a jump under way is left to land: asking again every frame would keep it from ever arriving
+    if (!v || v.readyState < 1 || (playing && v.seeking)) return;
     const goal = Math.min(t, Math.max(0, v.duration - 0.02)), off = goal - v.currentTime;
     if (Math.abs(off) > (playing ? 0.2 : 0.01)) v.currentTime = goal;
     if (playing) {
@@ -212,7 +213,7 @@ export default function PortfolioReelModal({ onClose }: { onClose: () => void })
           <a href={REEL_FILM} download className="icon-btn !h-11 !w-11 ml-auto" aria-label="Download the video" title="Download the video"><Download className="h-4 w-4" /></a>
           <Link to={s.href} onClick={onClose} className="link-arrow">
             <span className="hidden max-w-[16rem] truncate sm:inline">{s.href === '/#contact' ? 'Start a project' : 'Go to this section'}</span>
-            <span className="sm:hidden">Open</span>
+            <span className="sr-only sm:hidden">Go to this section</span>
             <span className="dot"><ArrowRight className="h-4 w-4" /></span>
           </Link>
         </div>

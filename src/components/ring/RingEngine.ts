@@ -161,6 +161,8 @@ export class RingEngine {
   private raf = 0;
   private running = false;
   private visible = true;
+  private near = true;
+  private covered = false;
   private lost = false;
   private destroyed = false;
   private lastT = now();
@@ -199,15 +201,8 @@ export class RingEngine {
     this.resize();
 
     this.io = new IntersectionObserver(([entry]) => {
-      this.visible = entry.isIntersecting;
-      if (this.visible) {
-        this.startPosters();
-        this.start();
-      } else {
-        this.stop();
-        this.video.pause();
-        this.ambients.forEach((am) => am.v.pause());
-      }
+      this.near = entry.isIntersecting;
+      this.setVisible();
     }, { rootMargin: '400px 0px' });
     this.io.observe(host);
 
@@ -283,6 +278,25 @@ export class RingEngine {
 
   isOpen() {
     return this.mode === 'open' || this.mode === 'opening';
+  }
+
+  /** Rests the ring and its videos while something lies over the whole page. */
+  setCovered(covered: boolean) {
+    if (this.covered === covered || this.destroyed) return;
+    this.covered = covered;
+    this.setVisible();
+  }
+
+  private setVisible() {
+    this.visible = this.near && !this.covered;
+    if (this.visible) {
+      this.startPosters();
+      this.start();
+    } else {
+      this.stop();
+      this.video.pause();
+      this.ambients.forEach((am) => am.v.pause());
+    }
   }
 
   destroy() {

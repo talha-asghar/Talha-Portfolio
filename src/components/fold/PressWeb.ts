@@ -14,7 +14,8 @@ vec3 place(vec3 p, float q) {           // from the press to the eye
   p = vec3(p.x, p.y * cos(ax) + p.z * sin(ax), p.z * cos(ax) - p.y * sin(ax));
   p = vec3(p.x * cos(ay) + p.z * sin(ay), p.y, p.z * cos(ay) - p.x * sin(ay));
   p = vec3(p.x * cos(az) - p.y * sin(az), p.x * sin(az) + p.y * cos(az), p.z);
-  return p + vec3(-0.035 * uView.x * q, 0.0, -880.0 * q);
+  // a narrow screen is not stepped back from as far, or the paper would shrink to a ribbon
+  return p + vec3(-0.035 * uView.x * q, 0.0, -clamp(uView.x * 1.1, 400.0, 880.0) * q);
 }
 void main() {
   float s = uTop + a.y * uLen;

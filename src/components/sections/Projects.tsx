@@ -7,7 +7,7 @@ import { RingEngine, type RingItem, type RingMedia } from '../ring/RingEngine';
 import PreviewMedia from '../PreviewMedia';
 import type { Project } from '../../types';
 import { SectionLabel, SECTION_TITLE } from '../Section';
-import { ReelButton } from '../reel/ReelContext';
+import { ReelButton, useReel } from '../reel/ReelContext';
 
 const MAX_MEDIA = 4;
 const revealEase = [0.22, 1, 0.36, 1] as const;
@@ -244,6 +244,9 @@ export default function Projects() {
       setOpenIndex(null);
     };
   }, [items]);
+
+  const { open: reelOpen } = useReel();
+  useEffect(() => { engineRef.current?.setCovered(reelOpen); }, [reelOpen, items]);
 
   if (!supported) {
     return <section id="projects" className="relative scroll-mt-0"><FallbackSlider projects={projects} /></section>;

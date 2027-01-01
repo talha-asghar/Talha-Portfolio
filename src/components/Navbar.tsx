@@ -91,7 +91,7 @@ export default function Navbar() {
           </button>
           <FoldModeButton />
           <a href="/#contact" className="btn-primary hidden whitespace-nowrap !py-3 sm:inline-flex">Hire me</a>
-          <a href={RESUME} download="Talha_Asghar_FullStack_resume.pdf" className="icon-btn-dark !h-10 !w-10 sm:!h-12 sm:!w-12" aria-label="Download resume" title="Download resume">
+          <a href={RESUME} download="Talha_Asghar_FullStack_resume.pdf" className="icon-btn-dark !h-10 !w-10 max-[359px]:!hidden sm:!h-12 sm:!w-12" aria-label="Download resume" title="Download resume">
             <Download className="h-4 w-4" />
           </a>
         </div>

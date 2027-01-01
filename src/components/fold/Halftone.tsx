@@ -23,7 +23,7 @@ interface Dot { x: number; y: number; v: number }
 const ANGLE = Math.PI / 4;
 
 /** A picture printed as a screen of dots at 45 degrees, the way newspapers print photographs. */
-export default function Halftone({ src, alt, cell = 5, spot, rest = [0.8, 0.45, 0.6], focus = 0.5, night, motion, className = '' }: HalftoneProps) {
+export default function Halftone({ src, alt, cell: pitch = 5, spot, rest = [0.8, 0.45, 0.6], focus = 0.5, night, motion, className = '' }: HalftoneProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [rx, ry, rr] = rest;
 
@@ -33,7 +33,7 @@ export default function Halftone({ src, alt, cell = 5, spot, rest = [0.8, 0.45, 
     if (!canvas || !ctx) return;
     const still = !motion || prefersReducedMotion();
     let dots: Dot[] = [];
-    let w = 0, h = 0, raf = 0, shown = false, dead = false;
+    let w = 0, h = 0, raf = 0, shown = false, dead = false, cell = pitch;
     let grow = still ? 1 : 0;
     const disc = { x: 0, y: 0, tx: 0, ty: 0 };
     const paper = night ? '#222426' : '#e6e1d6';
@@ -46,6 +46,8 @@ export default function Halftone({ src, alt, cell = 5, spot, rest = [0.8, 0.45, 
     const screen = () => {
       w = canvas.clientWidth; h = canvas.clientHeight;
       if (!w || !h || !img.naturalWidth) return;
+      // a finer screen for small pictures, or there are too few dots to make them out
+      cell = w < 480 && window.innerWidth < 1024 ? Math.max(2.4, pitch * 0.62) : pitch;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -148,7 +150,7 @@ export default function Halftone({ src, alt, cell = 5, spot, rest = [0.8, 0.45, 
       io.disconnect(); ro.disconnect();
       canvas.removeEventListener('pointermove', move); canvas.removeEventListener('pointerleave', leave);
     };
-  }, [src, cell, spot, rx, ry, rr, focus, night, motion]);
+  }, [src, pitch, spot, rx, ry, rr, focus, night, motion]);
 
   return <canvas ref={canvasRef} role="img" aria-label={alt} className={`fd-halftone ${className}`} />;
 }

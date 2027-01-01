@@ -1,7 +1,6 @@
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Newspaper } from 'lucide-react';
-import { useLargeScreen } from '../effects/ArchGallery';
 import { prefersReducedMotion } from '../effects/useEffectLoop';
 
 /** The newspaper edition is its own chunk: visitors who never open it never download it. */
@@ -12,7 +11,7 @@ const StoryPage = lazy(() => load().then((m) => ({ default: m.StoryPage })));
 const KEY = 'newspaper-edition';
 
 interface FoldModeValue {
-  /** True while the site is set as a newspaper. Always false below 1024px. */
+  /** True while the site is set as a newspaper. */
   on: boolean;
   setOn: (on: boolean) => void;
 }
@@ -24,8 +23,7 @@ export const useFoldMode = () => useContext(FoldModeContext);
 const ease = [0.65, 0, 0.35, 1] as const;
 
 export function FoldModeProvider({ children }: { children: ReactNode }) {
-  const large = useLargeScreen();
-  const [chosen, setChosen] = useState(() => {
+  const [on, setChosen] = useState(() => {
     try { return localStorage.getItem(KEY) === '1'; } catch { return false; }
   });
   /** The edition a folding sheet is on its way to, while the change is under way. */
@@ -46,7 +44,6 @@ export function FoldModeProvider({ children }: { children: ReactNode }) {
       .then(() => setTimeout(() => setGoing(null), 160));
   }, []);
 
-  const on = chosen && large;
   const value = useMemo(() => ({ on, setOn }), [on, setOn]);
 
   return (
@@ -82,7 +79,7 @@ export function Edition({ page, children }: { page: 'front' | 'story'; children:
   return <Suspense fallback={<div className="min-h-screen bg-[#222426]" />}>{page === 'front' ? <FrontPage /> : <StoryPage />}</Suspense>;
 }
 
-/** Navbar button, for large screens only. */
+/** Navbar button: an icon on small screens. */
 export function FoldModeButton() {
   const { setOn } = useFoldMode();
   // have the edition ready by the time the sheet has folded over
@@ -95,7 +92,7 @@ export function FoldModeButton() {
       type="button"
       onClick={() => setOn(true)}
       onPointerEnter={load}
-      className="hidden h-12 items-center gap-2 whitespace-nowrap rounded-full border border-ink/20 px-4 text-sm font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white lg:inline-flex"
+      className="inline-flex h-10 w-10 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-ink/20 text-sm font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white sm:h-12 sm:w-12 lg:w-auto lg:px-4"
       aria-label="Read this site as a newspaper"
       title="Read this site as a newspaper"
     >

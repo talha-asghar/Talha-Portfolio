@@ -6,13 +6,13 @@ import { Play } from 'lucide-react';
 const load = () => import('./PortfolioReelModal');
 const PortfolioReelModal = lazy(load);
 
-const ReelContext = createContext<{ openReel: () => void } | undefined>(undefined);
+const ReelContext = createContext<{ open: boolean; openReel: () => void } | undefined>(undefined);
 
 export function ReelProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const openReel = useCallback(() => setOpen(true), []);
   const close = useCallback(() => setOpen(false), []);
-  const value = useMemo(() => ({ openReel }), [openReel]);
+  const value = useMemo(() => ({ open, openReel }), [open, openReel]);
   return (
     <ReelContext.Provider value={value}>
       {children}

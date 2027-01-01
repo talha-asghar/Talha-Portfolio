@@ -98,7 +98,7 @@ export default function Sheet({ plates, onFront, pageName, above, below }: Sheet
     const take = async () => {
       const mine = ++run;
       const alive = () => mine === run;
-      const scale = Math.min(window.devicePixelRatio || 1, 1.5);
+      const scale = Math.min(window.devicePixelRatio || 1, el.offsetWidth < 700 ? 2 : 1.5);
       const rgb = (getComputedStyle(el.firstElementChild!).backgroundColor.match(/[\d.]+/g) ?? ['34', '36', '38']).slice(0, 3).map((v) => Number(v) / 255) as [number, number, number];
       try {
         const done = await snapshot(el, TILE, scale, alive, (i, tile) => engine.setTile(i, tile));
@@ -137,7 +137,9 @@ export default function Sheet({ plates, onFront, pageName, above, below }: Sheet
     window.addEventListener('resize', measure);
     let byHand = -1e4;
     const onWheel = () => { byHand = performance.now(); aim.current = null; };
+    const touch = ['touchstart', 'touchmove', 'touchend'] as const;
     window.addEventListener('wheel', onWheel, { passive: true });
+    for (const t of touch) window.addEventListener(t, onWheel, { passive: true });
 
     let raf = 0, last = performance.now(), feed = window.scrollY, hinge = 0, moved = 0, pace = 0, beforeY = window.scrollY;
     const frame = (now: number) => {
@@ -230,7 +232,7 @@ export default function Sheet({ plates, onFront, pageName, above, below }: Sheet
       setHere(current);
     };
     raf = requestAnimationFrame(frame);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('resize', measure); window.removeEventListener('wheel', onWheel); };
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('resize', measure); window.removeEventListener('wheel', onWheel); for (const t of touch) window.removeEventListener(t, onWheel); };
   }, []);
 
   useEffect(() => {
@@ -282,14 +284,14 @@ export default function Sheet({ plates, onFront, pageName, above, below }: Sheet
 
       <footer className="fd-bar">
         {onFront ? <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}><b>TALHA ASGHAR</b></button> : <Link to="/"><b>TALHA ASGHAR</b></Link>}
-        <button type="button" onClick={() => setContents((c) => !c)} aria-expanded={contents}>{contents ? <X /> : <List />}<b>CONTENTS</b> <span>{onFront ? plates.find((p) => p.id === here)?.label : pageName}</span><Plus /></button>
+        <button type="button" onClick={() => setContents((c) => !c)} aria-expanded={contents} aria-label="Contents">{contents ? <X /> : <List />}<b>CONTENTS</b> <span>{onFront ? plates.find((p) => p.id === here)?.label : pageName}</span><Plus /></button>
         <span className="fd-progress"><span ref={ticks} className="fd-ticks" aria-hidden /><span ref={status}>Above the fold</span></span>
         <span className="fd-bar-right">
-          <button type="button" onClick={() => setPress((p) => !p)} aria-pressed={press}><Newspaper /><b>PRESS</b> {press ? 'running' : 'view'}</button>
-          <button type="button" onClick={() => { setPress(false); printAllPictures().then(() => setTimeout(() => window.print(), 500)); }}><Printer /><b>PRINT</b> a copy</button>
-          <button type="button" onClick={() => change({ motion: !settings.motion })} aria-pressed={settings.motion}><Activity />Motion <b>{settings.motion ? 'ON' : 'OFF'}</b></button>
-          <button type="button" onClick={() => change({ night: !night })}>{night ? <Sun /> : <Moon />}<b>{night ? 'DAY' : 'NIGHT'}</b> edition</button>
-          <button type="button" onClick={() => setOn(false)} className="fd-exit"><RotateCcw /><b>ORIGINAL</b> site</button>
+          <button type="button" onClick={() => setPress((p) => !p)} aria-pressed={press}><Newspaper /><b>PRESS</b> <span>{press ? 'running' : 'view'}</span></button>
+          <button type="button" className="fd-wide" onClick={() => { setPress(false); printAllPictures().then(() => setTimeout(() => window.print(), 500)); }}><Printer /><b>PRINT</b> a copy</button>
+          <button type="button" onClick={() => change({ motion: !settings.motion })} aria-pressed={settings.motion} aria-label="Motion"><Activity /><span>Motion <b>{settings.motion ? 'ON' : 'OFF'}</b></span></button>
+          <button type="button" onClick={() => change({ night: !night })} aria-label={night ? 'Day edition' : 'Night edition'}>{night ? <Sun /> : <Moon />}<span><b>{night ? 'DAY' : 'NIGHT'}</b> edition</span></button>
+          <button type="button" onClick={() => setOn(false)} className="fd-exit"><RotateCcw /><b>ORIGINAL</b> <span>site</span></button>
         </span>
         {contents && (
           <nav className="fd-contents" aria-label="Contents">

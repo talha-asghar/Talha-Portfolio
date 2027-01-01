@@ -61,7 +61,7 @@ function Story({ p, s, ratio = '16 / 10', cell = 4.6, size }: { p: Project; s: S
       {still
         ? <Picture src={still} clip={clip} alt={`${p.title}, ${p.category}`} s={s} ratio={ratio} cell={cell} focus={0} />
         : <div className="fd-picture fd-block flex items-center justify-center" style={{ aspectRatio: ratio }}><span className="fd-tag">No photograph yet</span></div>}
-      <h3 style={size ? { fontSize: size } : undefined}>{p.title}</h3>
+      <h3 style={size ? { fontSize: `min(${size}px, 13vw)` } : undefined}>{p.title}</h3>
       <p><span className="fd-lede">{[p.category, p.year].filter(Boolean).join(', ')}.</span> {p.description}</p>
       <span className="fd-more">Full story</span>
     </Link>
@@ -132,17 +132,25 @@ export function FrontPage() {
       <div className="fd-dateline"><span>{today()}</span><b>Full-Stack &amp; AI Developer</b><span>Pakistan, remote or on-site</span></div>
 
       <h1 className="mt-5" aria-label="I build intelligent products that scale">
-        <Fit>I build intelligent</Fit>
-        <Fit className="fd-block mt-2">products that scale</Fit>
+        <span className="hidden sm:block">
+          <Fit>I build intelligent</Fit>
+          <Fit className="fd-block mt-2">products that scale</Fit>
+        </span>
+        <span className="block sm:hidden">
+          <Fit>I build</Fit>
+          <Fit>intelligent</Fit>
+          <Fit className="fd-block mt-2">products</Fit>
+          <Fit className="fd-block">that scale</Fit>
+        </span>
       </h1>
       <p className="fd-deck">I don't just write code. I take products from the first sketch to production.</p>
 
-      <div className="mt-6 grid grid-cols-[2.1fr_1fr] gap-7 pb-5">
+      <div className="mt-6 grid gap-7 pb-5 lg:grid-cols-[2.1fr_1fr]">
         <figure>
           <div className="fd-picture" style={{ aspectRatio: '16 / 9.2' }}>
             <Halftone src={PROFILE} alt="Portrait of Talha Asghar" cell={6.4} spot={INKS.yellow} rest={[0.84, 0.42, 0.52]} focus={0.2} {...s} />
           </div>
-          <figcaption className="fd-caption">The developer, in dots. Move the sun with your pointer.</figcaption>
+          <figcaption className="fd-caption">The developer, in dots. Move the sun with your pointer or finger.</figcaption>
         </figure>
         <div className="flex flex-col gap-6">
           <div>
@@ -167,7 +175,7 @@ export function FrontPage() {
     <>
       <section id="about" className="pt-8">
         <div className="fd-tag"><i style={{ background: INKS.cyan }} />From above the fold · About</div>
-        <div className="fd-cols mt-5 grid-cols-[1fr_1fr_1fr_1.1fr]">
+        <div className="fd-cols mt-5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1.1fr]">
           <p><span className="fd-lede">The work.</span> Scalable web and mobile apps with React, Next.js and React Native. RAG workflows and MCP servers that connect LLMs to custom data. Agentic AI models that automate complex, multi-step workflows.</p>
           <p><span className="fd-lede">The desk.</span> Full-stack and AI developer at f3 technologies since July 2023, on enterprise products. Healthcare and FHIR are part of the beat, along with Next.js, React Native and agents.</p>
           <p><span className="fd-lede">The training.</span> BS Software Engineering, COMSATS Islamabad, 2019 to 2023. The first production apps for clients shipped in the final year.<br /><a href={RESUME} download="Talha_Asghar_FullStack_resume.pdf" className="fd-more">Take the full résumé</a></p>
@@ -189,7 +197,7 @@ export function FrontPage() {
 
       <section id="services">
         <header className="fd-section !mt-10"><h2>What I do</h2><p>Services, from the first prompt to the app store.</p></header>
-        <div className="fd-cols" style={{ gridTemplateColumns: `repeat(${Math.min(4, services.length)}, 1fr)`, rowGap: 32 }}>
+        <div className={`fd-cols gap-y-8 sm:grid-cols-2 ${services.length > 3 ? 'lg:grid-cols-4' : services.length === 3 ? 'lg:grid-cols-3' : ''}`}>
           {services.map((v, i) => {
             const match = SERVICE_ART.find(([r]) => r.test(v.title))?.[1];
             const art = projects.find((p) => match?.test(p.title) && mediaOf(p).still) ?? projects.filter((p) => mediaOf(p).still)[i];
@@ -208,15 +216,15 @@ export function FrontPage() {
       </section>
 
       <section id="projects">
-        <header className="fd-section"><h2>The projects</h2><p>{projects.length} stories from the workbench. Point at a picture to see it run.</p></header>
-        <div className="grid grid-cols-[1.9fr_1fr] gap-8">
+        <header className="fd-section"><h2>The projects</h2><p>{projects.length} stories from the workbench. Point at or touch a picture to see it run.</p></header>
+        <div className="grid gap-8 lg:grid-cols-[1.9fr_1fr]">
           {lead.map((p) => <Story key={p.id} p={p} s={s} ratio="16 / 9" cell={5.6} size={76} />)}
-          <div className="flex flex-col gap-7 border-l pl-8" style={{ borderColor: 'var(--fd-rule)' }}>
+          <div className="grid gap-7 sm:grid-cols-2 lg:flex lg:flex-col lg:border-l lg:pl-8" style={{ borderColor: 'var(--fd-rule)' }}>
             {second.map((p) => <Story key={p.id} p={p} s={s} ratio="16 / 7" />)}
           </div>
         </div>
         {Array.from({ length: Math.ceil(rest.length / 4) }, (_, r) => (
-          <div key={r} className="fd-row fd-cols grid-cols-4">
+          <div key={r} className="fd-row fd-cols sm:grid-cols-2 lg:grid-cols-4">
             {rest.slice(r * 4, r * 4 + 4).map((p) => <Story key={p.id} p={p} s={s} />)}
           </div>
         ))}
@@ -224,7 +232,7 @@ export function FrontPage() {
 
       <section id="skills">
         <header className="fd-section"><h2>The markets</h2><p>Skills at the close of trading, out of 100.</p></header>
-        <div className="fd-cols grid-cols-3">
+        <div className="fd-cols sm:grid-cols-2 lg:grid-cols-3">
           {groups.map(([name, items]) => (
             <div key={name}>
               <h3 className="text-[32px]">{name}</h3>
@@ -239,7 +247,7 @@ export function FrontPage() {
       {pictures.length > 0 && (
         <section id="gallery">
           <header className="fd-section"><h2>In pictures</h2><p>Frames from the work, straight off the picture desk.</p></header>
-          <div className="grid grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-4 lg:grid-cols-4 lg:gap-4">
             {pictures.map(({ src, p }, i) => (
               <Link key={src + i} to={`/projects/${p.id}`} className={i === 0 ? 'col-span-2' : ''}>
                 <Picture src={src} alt={`${p.title} screenshot`} s={s} ratio={i === 0 ? '2.06 / 1' : '1 / 1'} cell={3.3} focus={0} />
@@ -252,7 +260,7 @@ export function FrontPage() {
 
       <section id="contact">
         <header className="fd-section"><h2>Classified</h2><p>Have a project in mind? I usually reply within a day.</p></header>
-        <div className="grid grid-cols-[1.25fr_1fr_0.9fr] items-start gap-7">
+        <div className="grid items-start gap-7 sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_0.9fr]">
           <Coupon />
           <div className="fd-box"><header>Direct lines</header>
             <div className="flex flex-col gap-4">
@@ -292,9 +300,9 @@ export function StoryPage() {
   }, [p]);
 
   const head = (
-    <header className="mt-5 grid grid-cols-[1fr_auto_1fr] items-end border-b pb-2.5" style={{ borderColor: 'var(--fd-rule)' }} id="hero">
+    <header className="mt-5 grid grid-cols-[1fr_auto] items-end border-b sm:grid-cols-[1fr_auto_1fr] pb-2.5" style={{ borderColor: 'var(--fd-rule)' }} id="hero">
       <Link to="/" className="fd-name !text-[34px]">Talha Asghar</Link>
-      <span className="font-sans text-[12px]">{p ? `Project ${index + 1} of ${projects.length}` : 'Page missing'}</span>
+      <span className="hidden font-sans text-[12px] sm:block">{p ? `Project ${index + 1} of ${projects.length}` : 'Page missing'}</span>
       <Link to="/#projects" className="fd-more text-right font-sans text-[13px]">All projects</Link>
     </header>
   );
@@ -323,13 +331,13 @@ export function StoryPage() {
           {head}
           <h1 className="mt-5"><Fit className="fd-block" max={300}>{p.title}</Fit></h1>
           <p className="fd-deck">{[p.category, p.role, p.year].filter(Boolean).join(' · ')}</p>
-          <div className="mt-5 grid grid-cols-[2.1fr_1fr] gap-7 pb-5">
+          <div className="mt-5 grid gap-7 pb-5 lg:grid-cols-[2.1fr_1fr]">
             <figure>
               {p.video_url
                 ? <div className="fd-picture" style={{ aspectRatio: '16 / 9' }}><video key={p.video_url} src={p.video_url} poster={still} controls autoPlay={s.motion} muted loop playsInline className="bg-black !object-contain" /></div>
                 : still ? <Picture src={still} alt={p.title} s={s} ratio="16 / 9" cell={5.6} focus={0} />
                   : <div className="fd-picture flex items-center justify-center" style={{ aspectRatio: '16 / 9' }}><span className="fd-tag">No photograph yet</span></div>}
-              <figcaption className="fd-caption">{p.video_url ? `${p.title}, on film.` : still ? 'Point at the picture to see it in colour.' : 'Pictures to follow in a later edition.'}</figcaption>
+              <figcaption className="fd-caption">{p.video_url ? `${p.title}, on film.` : still ? 'Point at or touch the picture to see it in colour.' : 'Pictures to follow in a later edition.'}</figcaption>
             </figure>
             <div className="flex flex-col gap-6">
               <p className="text-[21px] leading-[1.34]"><span className="fd-lede !text-[0.7em]">{p.category}.</span> {p.description}</p>
@@ -354,18 +362,18 @@ export function StoryPage() {
           )}
           {(p.images ?? []).length > 0 && (
             <section>
-              <header className="fd-section"><h2>In pictures</h2><p>{p.images.length} {p.images.length === 1 ? 'frame' : 'frames'}. Point at one to see it in colour.</p></header>
-              <div className="grid grid-cols-2 gap-4">{p.images.map((src, i) => <Picture key={src} src={src} alt={`${p.title} screenshot ${i + 1}`} s={s} ratio="16 / 10" cell={4} focus={0} />)}</div>
+              <header className="fd-section"><h2>In pictures</h2><p>{p.images.length} {p.images.length === 1 ? 'frame' : 'frames'}. Point at or touch one to see it in colour.</p></header>
+              <div className="grid gap-4 sm:grid-cols-2">{p.images.map((src, i) => <Picture key={src} src={src} alt={`${p.title} screenshot ${i + 1}`} s={s} ratio="16 / 10" cell={4} focus={0} />)}</div>
             </section>
           )}
           {videos.length > 0 && (
             <section>
               <header className="fd-section"><h2>More film</h2><p>Extra footage from {p.title}.</p></header>
-              <div className="grid grid-cols-2 gap-4">{videos.map((v) => <div key={v} className="fd-picture" style={{ aspectRatio: '16 / 9' }}><video src={v} poster={videoPreview(v)?.poster} controls muted playsInline preload="none" className="bg-black !object-contain" /></div>)}</div>
+              <div className="grid gap-4 sm:grid-cols-2">{videos.map((v) => <div key={v} className="fd-picture" style={{ aspectRatio: '16 / 9' }}><video src={v} poster={videoPreview(v)?.poster} controls muted playsInline preload="none" className="bg-black !object-contain" /></div>)}</div>
             </section>
           )}
           <header className="fd-section"><h2>Read next</h2><p>Two more stories from the workbench.</p></header>
-          <div className="fd-cols grid-cols-2"><Story p={next} s={s} ratio="16 / 7" size={48} /><Story p={prev} s={s} ratio="16 / 7" size={48} /></div>
+          <div className="fd-cols sm:grid-cols-2"><Story p={next} s={s} ratio="16 / 7" size={48} /><Story p={prev} s={s} ratio="16 / 7" size={48} /></div>
         </>
       )}
     />
